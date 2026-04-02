@@ -1,2 +1,3 @@
 // Prisma client — stubbed for builds without a database (e.g. Vercel preview)
-export const prisma = null as unknown as never
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const prisma = null as any
