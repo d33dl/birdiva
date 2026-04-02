@@ -9,7 +9,6 @@ import {
     Tooltip,
     Legend,
     ResponsiveContainer,
-    type TooltipProps,
 } from 'recharts'
 
 export interface BarChartSeries {
@@ -38,7 +37,7 @@ const DEFAULT_COLORS = [
     '#c7bfe9',
 ]
 
-function ChartTooltip({ active, payload, label }: TooltipProps<number, string>) {
+function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: any[]; label?: string }) {
     if (!active || !payload?.length) return null
     return (
         <div

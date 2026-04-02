@@ -7,7 +7,6 @@ import {
     Tooltip,
     Legend,
     ResponsiveContainer,
-    type TooltipProps,
 } from 'recharts'
 
 export interface DonutChartItem {
@@ -36,7 +35,7 @@ const DEFAULT_COLORS = [
     '#c7bfe9',
 ]
 
-function ChartTooltip({ active, payload }: TooltipProps<number, string>) {
+function ChartTooltip({ active, payload }: { active?: boolean; payload?: any[] }) {
     if (!active || !payload?.length) return null
     const entry = payload[0]
     return (
