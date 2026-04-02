@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/* ─── Figma Design Tokens → CSS Custom Properties ──────────────────────────── */
+/* Source: Figma file "tier 1 components" — synced via /api/figma/sync          */
+
+:root {
+    /* Base colors */
+    --color-brand:            #7b61ff;
+    --color-brand-light:      #fbfaff;
+    --color-white:            #ffffff;
+    --color-dark:             #2e2a41;
+
+    /* Background */
+    --color-bg-primary:       #fbfaff;
+    --color-bg-secondary:     #ffffff;
+
+    /* Text */
+    --color-text-primary:     #2e2a41;
+    --color-text-placeholder: #7e7c8b;
+    --color-text-inverted:    #ffffff;
+    --color-text-link:        #7b61ff;
+    --color-text-link-visited:#7bacc8;
+
+    /* Border */
+    --color-border-primary:   #c7bfe9;
+    --color-border-secondary: #e9e5ff;
+    --color-border-focus:     #7b61ff;
+    --color-border-success:   #41dbb6;
+
+    /* Icon */
+    --color-icon-primary:     #7b61ff;
+    --color-icon-warning:     #ffce6f;
+    --color-icon-error:       #ff6f9a;
+    --color-icon-success:     #41dbb6;
+    --color-icon-disabled:    #7e7c8b;
+    --color-icon-dark:        #2e2a41;
+    --color-icon-inverted:    #ffffff;
+    --color-icon-visited:     #7bacc8;
+
+    /* Button */
+    --color-btn-primary:          #7b61ff;
+    --color-btn-primary-hover:    #6146e8;
+    --color-btn-secondary:        #e9e5ff;
+    --color-btn-secondary-hover:  #c7bfe9;
+    --color-btn-tertiary:         #f4f2ff;
+    --color-btn-tertiary-hover:   #c7bfe9;
+    --color-btn-disabled:         #7b61ff80;
+    --color-btn-success:          #41dbb6;
+    --color-btn-success-10:       #41dbb61a;
+    --color-btn-inverted:         #ffffff;
+    --color-btn-inverted-hover:   #fbfaff;
+
+    /* Spacing */
+    --spacing-xxs:  2px;
+    --spacing-xs:   4px;
+    --spacing-s:    8px;
+    --spacing-m:    12px;
+    --spacing-l:    16px;
+    --spacing-xl:   20px;
+    --spacing-xxl:  24px;
+    --spacing-xxxl: 32px;
+
+    /* Shadows */
+    --shadow-sm:      0 4px 12px 0 #0000001f;
+    --shadow-colored: 0 16px 28px 0 #2e1e7e1f;
+
+    /* Typography */
+    --font-commissioner: "Commissioner", sans-serif;
+
+    /* Headings */
+    --text-h1-size:   38px; --text-h1-lh: 1;    --text-h1-weight: 500;
+    --text-h2-size:   32px; --text-h2-lh: 40px; --text-h2-weight: 500;
+    --text-h3-size:   26px; --text-h3-lh: 32px; --text-h3-weight: 500;
+    --text-h4-size:   22px; --text-h4-lh: 30px; --text-h4-weight: 700;
+    --text-h5-size:   18px; --text-h5-lh: 1;    --text-h5-weight: 700;
+
+    /* Body */
+    --text-body-headline-size: 18px; --text-body-headline-lh: 26px; --text-body-headline-weight: 400;
+    --text-body-default-size:  15px; --text-body-default-lh:  22px; --text-body-default-weight:  400;
+    --text-body-selected-size: 15px; --text-body-selected-lh: 22px; --text-body-selected-weight: 500;
+    --text-body-accent-size:   15px; --text-body-accent-lh:   22px; --text-body-accent-weight:   700;
+    --text-body-content-size:  14px; --text-body-content-lh:  20px; --text-body-content-weight:  400;
+
+    /* Buttons */
+    --text-btn-md-size: 15px; --text-btn-md-lh: 20px; --text-btn-md-weight: 500;
+    --text-btn-sm-size: 14px; --text-btn-sm-lh: 19px; --text-btn-sm-weight: 500;
+
+    /* Captions */
+    --text-caption-lg-size: 13px; --text-caption-lg-lh: 20px; --text-caption-lg-weight: 400;
+    --text-caption-md-size: 12px; --text-caption-md-lh: 16px; --text-caption-md-weight: 400;
+    --text-caption-sm-size: 11px; --text-caption-sm-lh: 1;    --text-caption-sm-weight: 400;
+
+    /* Badge / Label */
+    --text-badge-size: 11px; --text-badge-lh: 1; --text-badge-weight: 600; --text-badge-style: italic;
+}
+
+/* ─── Tailwind v4 Theme ─────────────────────────────────────────────────────── */
+
+@theme inline {
+    /* Fonts */
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
+    --font-commissioner: var(--font-commissioner);
+
+    /* Brand colors */
+    --color-brand:       var(--color-brand);
+    --color-brand-light: var(--color-brand-light);
+
+    /* Background colors */
+    --color-bg-primary:   var(--color-bg-primary);
+    --color-bg-secondary: var(--color-bg-secondary);
+
+    /* Text colors */
+    --color-text-primary:      var(--color-text-primary);
+    --color-text-placeholder:  var(--color-text-placeholder);
+    --color-text-inverted:     var(--color-text-inverted);
+    --color-text-link:         var(--color-text-link);
+    --color-text-link-visited: var(--color-text-link-visited);
+
+    /* Border colors */
+    --color-border-primary:   var(--color-border-primary);
+    --color-border-secondary: var(--color-border-secondary);
+    --color-border-focus:     var(--color-border-focus);
+    --color-border-success:   var(--color-border-success);
+
+    /* Icon colors */
+    --color-icon-primary:  var(--color-icon-primary);
+    --color-icon-warning:  var(--color-icon-warning);
+    --color-icon-error:    var(--color-icon-error);
+    --color-icon-success:  var(--color-icon-success);
+    --color-icon-disabled: var(--color-icon-disabled);
+    --color-icon-dark:     var(--color-icon-dark);
+    --color-icon-inverted: var(--color-icon-inverted);
+    --color-icon-visited:  var(--color-icon-visited);
+
+    /* Button colors */
+    --color-btn-primary:         var(--color-btn-primary);
+    --color-btn-primary-hover:   var(--color-btn-primary-hover);
+    --color-btn-secondary:       var(--color-btn-secondary);
+    --color-btn-secondary-hover: var(--color-btn-secondary-hover);
+    --color-btn-tertiary:        var(--color-btn-tertiary);
+    --color-btn-tertiary-hover:  var(--color-btn-tertiary-hover);
+    --color-btn-disabled:        var(--color-btn-disabled);
+    --color-btn-success:         var(--color-btn-success);
+    --color-btn-success-10:      var(--color-btn-success-10);
+    --color-btn-inverted:        var(--color-btn-inverted);
+    --color-btn-inverted-hover:  var(--color-btn-inverted-hover);
+
+    /* Shadows */
+    --shadow-sm:      var(--shadow-sm);
+    --shadow-colored: var(--shadow-colored);
+}
+
+/* ─── Base Styles ───────────────────────────────────────────────────────────── */
+
+body {
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-commissioner);
+}

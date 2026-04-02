@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  linkedinId    String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  campaigns  Campaign[]
+  accounts   Account[]
+  sessions   Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  status      CampaignStatus @default(DRAFT)
+  userId      String
+  flowJson    Json     // React Flow graph (nodes + edges)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobs  Job[]
+}
+
+model Job {
+  id         String    @id @default(cuid())
+  campaignId String
+  leadId     String
+  status     JobStatus @default(PENDING)
+  nodeId     String    // Current node being processed
+  result     Json?
+  error      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  lead     Lead     @relation(fields: [leadId], references: [id])
+}
+
+model Lead {
+  id          String  @id @default(cuid())
+  linkedinUrl String  @unique
+  name        String?
+  title       String?
+  company     String?
+  connected   Boolean @default(false)
+  createdAt   DateTime @default(now())
+
+  jobs Job[]
+}
+
+model DesignToken {
+  id         String   @id @default(cuid())
+  key        String   @unique  // e.g. "ui-colors/icon/warning"
+  value      String            // e.g. "#ffce6f"
+  type       String            // "color" | "spacing" | "typography" | "shadow"
+  collection String            // e.g. "ui-colors", "spacing", "base-colors"
+  syncedAt   DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  SKIPPED
+}
