@@ -8,7 +8,7 @@ const meta: Meta = {
     title: 'Design System/Charts',
     parameters: { layout: 'padded' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', padding: 24, background: '#f9f8ff', maxWidth: 860 }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', padding: 24, background: '#f9f8ff', maxWidth: 860 }}>
             <Story />
         </div>
     )],

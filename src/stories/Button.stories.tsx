@@ -51,7 +51,7 @@ export const SmallSize: Story = { args: { variant: 'primary', size: 'sm', childr
 
 export const AllVariants: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }} className="flex flex-wrap gap-4 items-center">
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }} className="flex flex-wrap gap-4 items-center">
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="tertiary">Tertiary</Button>
@@ -65,7 +65,7 @@ export const AllVariants: Story = {
 
 export const BothSizes: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }} className="flex gap-4 items-center">
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }} className="flex gap-4 items-center">
             <Button variant="primary" size="md">Medium (default)</Button>
             <Button variant="primary" size="sm">Small</Button>
         </div>
@@ -75,7 +75,7 @@ export const BothSizes: Story = {
 
 export const WithIcons: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }} className="flex flex-wrap gap-4 items-center">
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }} className="flex flex-wrap gap-4 items-center">
             <Button variant="primary"><Icon name="send" size={18} />Send message</Button>
             <Button variant="primary"><Icon name="person_add" size={18} />Connect</Button>
             <Button variant="secondary"><Icon name="edit" size={18} />Edit campaign</Button>

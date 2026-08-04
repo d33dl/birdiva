@@ -94,7 +94,7 @@ export function Toggle({
                     lineHeight: 'var(--text-body-default-lh)',
                     fontWeight: 500,
                     color: '#2e2a41',
-                    fontFamily: 'Commissioner, sans-serif',
+                    fontFamily: '"Google Sans Flex", sans-serif',
                 }}>
                     {label}
                 </span>

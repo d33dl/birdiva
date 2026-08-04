@@ -4,7 +4,7 @@ import { MessageBubble, ChatMessage } from '@/components/ui/MessageBubble'
 const meta: Meta = {
     title: 'Design System/MessageBubble',
     parameters: { layout: 'centered' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif', width: 660 }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif', width: 660 }}><Story /></div>],
 }
 export default meta
 type Story = StoryObj

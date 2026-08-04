@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 const meta: Meta = {
     title: 'Design System/Tooltip',
     parameters: { layout: 'centered' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif', padding: '60px 40px' }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif', padding: '60px 40px' }}><Story /></div>],
 }
 export default meta
 type Story = StoryObj

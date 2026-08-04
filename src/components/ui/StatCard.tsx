@@ -34,7 +34,7 @@ export function StatCard({ value, label, rate, className = '' }: StatCardProps) 
                 minWidth: 0,
                 overflow: 'hidden',
                 maxHeight: 104,
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
             }}
         >
             {/* Number row — includes conversion badge when rate is provided */}

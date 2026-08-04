@@ -22,7 +22,7 @@ export function ContactListNode({ id, data }: NodeProps) {
 
   return (
     <div
-      style={{ fontFamily: 'Commissioner, sans-serif', cursor: 'pointer' }}
+      style={{ fontFamily: '"Google Sans Flex", sans-serif', cursor: 'pointer' }}
       onClick={() => selectNode(id)}
     >
       <div style={{
@@ -46,7 +46,7 @@ export function ContactListNode({ id, data }: NodeProps) {
             width: 40, height: 40, backgroundColor: '#fbfaff', borderRadius: 8,
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <span style={{ color: '#2e2a41', display: 'inline-flex' }}><Icon name="contact_page" size={24} /></span>
+            <span style={{ color: '#2e2a41', display: 'inline-flex' }}><Icon name="groups" size={24} /></span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingTop: 2 }}>
             <span style={{ fontSize: 15, fontWeight: 700, color: '#2e2a41', lineHeight: '22px' }}>{d.listName}</span>

@@ -4,16 +4,17 @@ import { useEffect, useRef } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import type { ActionNodeData } from './ActionNode'
 import type { SmallNodeData } from './SmallNode'
+import type { SenderProfileNodeData } from './SenderProfileNode'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type PickerNodeType = 'action' | 'small'
+export type PickerNodeType = 'action' | 'small' | 'sender-profile'
 
 export interface PickerOption {
     type: PickerNodeType
     icon: string
     label: string
-    data: ActionNodeData | SmallNodeData
+    data: ActionNodeData | SmallNodeData | SenderProfileNodeData
 }
 
 export interface PickerContext {
@@ -30,16 +31,22 @@ export interface PickerContext {
  * Keys must match ActionNodeCondition.semantic values.
  */
 const CONDITION_ALLOW: Record<string, string[]> = {
-    'connected':     ['Send message', 'Add delay', 'Send notification', 'End automation'],
+    // After connection request (no conditions — bottom handle)
+    'after-connection-request': ['Check connection', 'Add delay', 'End automation', 'Rotate senders'],
+    // Check connection outputs
+    'connected':     ['Send message', 'Rotate senders', 'Add delay', 'Send notification', 'End automation'],
     'not-connected': ['Add delay', 'Send notification', 'End automation'],
-    'opened':        ['Send message', 'Add delay', 'Send notification', 'End automation'],
+    // Send message outputs
+    'opened':        ['Send message', 'Rotate senders', 'Add delay', 'Send notification', 'End automation'],
     'didnt-open':    ['Send message', 'Add delay', 'Send notification', 'End automation'],
+    // End automation output
     'success':       ['Send notification'],
 }
 
 /** Labels allowed when adding from a SmallNode (Start, Delay, Assign senders). */
 const SMALL_NODE_ALLOW = [
     'Connection request',
+    'Check connection',
     'Send message',
     'Add delay',
     'Send notification',
@@ -62,12 +69,38 @@ export const PICKER_OPTIONS: PickerOption[] = [
             icon: 'person_add',
             title: 'Connection request',
             delay: '1 min',
+            stats: [
+                { label: 'Skipped',     value: 0, color: '#2e2a41' },
+                { label: 'Complete',    value: 0, color: '#41dbb6' },
+                { label: 'In progress', value: 0, color: '#7b61ff' },
+            ],
+            bottomHandleSemantic: 'after-connection-request',
+        } satisfies ActionNodeData,
+    },
+    {
+        type: 'action',
+        icon: 'person_check',
+        label: 'Check connection',
+        data: {
+            icon: 'person_check',
+            title: 'Check connection',
             stats: COMMON_STATS,
             conditions: [
                 { id: 'not-connected', semantic: 'not-connected', label: 'Not connected', iconName: 'chat_error', iconColor: '#ff6f9a' },
                 { id: 'connected',     semantic: 'connected',     label: 'Connected',     iconName: 'check',      iconColor: '#41dbb6' },
             ],
         } satisfies ActionNodeData,
+    },
+    {
+        type: 'sender-profile',
+        icon: 'autorenew',
+        label: 'Rotate senders',
+        data: {
+            title: 'Rotate senders',
+            senders: [],
+            delayValue: 0,
+            delayUnit: 'min',
+        } satisfies SenderProfileNodeData,
     },
     {
         type: 'action',
@@ -181,7 +214,7 @@ export function NodePicker({ onSelect, onClose, context }: NodePickerProps) {
                 padding: 4,
                 zIndex: 100,
                 minWidth: 210,
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
             }}
         >
             {options.map((opt) => (
@@ -202,7 +235,7 @@ export function NodePicker({ onSelect, onClose, context }: NodePickerProps) {
                         fontSize: 14,
                         color: '#2e2a41',
                         textAlign: 'left',
-                        fontFamily: 'Commissioner, sans-serif',
+                        fontFamily: '"Google Sans Flex", sans-serif',
                     }}
                     onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f4f2ff' }}
                     onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}

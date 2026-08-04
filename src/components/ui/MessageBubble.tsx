@@ -18,7 +18,7 @@ export function MessageBubble({ type = 'received', children, className = '' }: M
             >
                 <p
                     className="w-full"
-                    style={{ color: '#ffffff', fontFamily: 'Commissioner, sans-serif', fontSize: 'var(--text-body-default-size)', fontWeight: 'var(--text-body-default-weight)', lineHeight: 'var(--text-body-default-lh)' }}
+                    style={{ color: '#ffffff', fontFamily: '"Google Sans Flex", sans-serif', fontSize: 'var(--text-body-default-size)', fontWeight: 'var(--text-body-default-weight)', lineHeight: 'var(--text-body-default-lh)' }}
                 >
                     {children}
                 </p>
@@ -33,7 +33,7 @@ export function MessageBubble({ type = 'received', children, className = '' }: M
         >
             <p
                 className="w-full"
-                style={{ color: '#2e2a41', fontFamily: 'Commissioner, sans-serif', fontSize: 'var(--text-body-default-size)', fontWeight: 'var(--text-body-default-weight)', lineHeight: 'var(--text-body-default-lh)' }}
+                style={{ color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif', fontSize: 'var(--text-body-default-size)', fontWeight: 'var(--text-body-default-weight)', lineHeight: 'var(--text-body-default-lh)' }}
             >
                 {children}
             </p>

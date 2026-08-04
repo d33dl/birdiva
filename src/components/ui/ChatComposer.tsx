@@ -82,7 +82,7 @@ export function ChatComposer({
                         className="flex-1 resize-none outline-none bg-transparent w-full"
                         style={{
                             color: '#2e2a41',
-                            fontFamily: 'Commissioner, sans-serif',
+                            fontFamily: '"Google Sans Flex", sans-serif',
                             fontSize: 'var(--text-body-default-size)',
                             lineHeight: 'var(--text-body-default-lh)',
                         }}
@@ -116,7 +116,7 @@ export function ChatComposer({
                         <span
                             key={f.id}
                             className="flex items-center gap-[4px] px-[12px] py-[4px] rounded-[24px] min-h-[36px]"
-                            style={{ backgroundColor: '#f4f2ff', color: '#2e2a41', fontFamily: 'Commissioner, sans-serif', fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)' }}
+                            style={{ backgroundColor: '#f4f2ff', color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif', fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)' }}
                         >
                             {f.name}
                             <button
@@ -156,7 +156,7 @@ export function ChatComposer({
                 </button>
                 {error && (
                     <p
-                        style={{ color: '#ff6f9a', fontFamily: 'Commissioner, sans-serif', fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)' }}
+                        style={{ color: '#ff6f9a', fontFamily: '"Google Sans Flex", sans-serif', fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)' }}
                     >
                         {error}
                     </p>

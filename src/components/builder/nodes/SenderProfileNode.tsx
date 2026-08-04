@@ -14,6 +14,8 @@ export interface SenderProfileNodeData extends Record<string, unknown> {
   senders: { id: string; name: string; avatarUrl: string | null; company: string }[]
   delayValue: number
   delayUnit: 'min' | 'hours' | 'days'
+  /** Override the node title. Defaults to 'Sender profiles'. */
+  title?: string
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -59,9 +61,11 @@ export function SenderProfileNode({ id, data }: NodeProps) {
           }
         : opt.data
 
+    // 120px base card height + 44px per sender row + 36px button area + 60px gap
+    const yOffset = 120 + d.senders.length * 44 + 36 + 60
     setNodes((nodes) => [
       ...nodes,
-      { id: newId, type: opt.type, position: { x: pos.x, y: pos.y + 160 }, data: newNodeData },
+      { id: newId, type: opt.type, position: { x: pos.x, y: pos.y + yOffset }, data: newNodeData },
     ])
     setEdges((edges) => [
       ...edges,
@@ -77,7 +81,7 @@ export function SenderProfileNode({ id, data }: NodeProps) {
         flexDirection: 'column',
         alignItems: 'center',
         gap: 8,
-        fontFamily: 'Commissioner, sans-serif',
+        fontFamily: '"Google Sans Flex", sans-serif',
         cursor: 'pointer',
       }}
       onClick={() => selectNode(id)}
@@ -123,7 +127,7 @@ export function SenderProfileNode({ id, data }: NodeProps) {
             <span style={{ color: '#2e2a41', display: 'inline-flex' }}><Icon name="group" size={24} /></span>
           </div>
           <span style={{ fontSize: 15, fontWeight: 700, color: '#2e2a41', lineHeight: '22px', paddingTop: 9 }}>
-            Sender profiles
+            {d.title ?? 'Sender profiles'}
           </span>
         </div>
 
@@ -167,7 +171,7 @@ export function SenderProfileNode({ id, data }: NodeProps) {
       </div>
 
       {/* + Add next node — hidden once a node is connected */}
-      {!hasOutgoingNode && <div style={{ position: 'relative' }}>
+      {!hasOutgoingNode && <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); setPickerOpen((v) => !v) }}

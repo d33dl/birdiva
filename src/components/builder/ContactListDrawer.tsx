@@ -47,7 +47,7 @@ export function ContactListDrawer({ open, onClose, onConfirm }: ContactListDrawe
                                 cursor: 'pointer',
                                 textAlign: 'left',
                                 transition: 'border-color 120ms, background-color 120ms',
-                                fontFamily: 'Commissioner, sans-serif',
+                                fontFamily: '"Google Sans Flex", sans-serif',
                             }}
                             onMouseEnter={(e) => {
                                 if (!selected) e.currentTarget.style.backgroundColor = '#fbfaff'

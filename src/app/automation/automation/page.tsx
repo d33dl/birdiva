@@ -29,7 +29,7 @@ export default function AutomationPage() {
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--spacing-xxxl)',
-            fontFamily: 'Commissioner, sans-serif',
+            fontFamily: '"Google Sans Flex", sans-serif',
             minHeight: '100%',
         }}>
             {/* ── Page header ── */}

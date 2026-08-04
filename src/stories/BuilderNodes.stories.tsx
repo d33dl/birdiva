@@ -77,7 +77,7 @@ const meta: Meta = {
     },
     decorators: [
         (Story) => (
-            <div style={{ fontFamily: 'Commissioner, sans-serif', padding: 24 }}>
+            <div style={{ fontFamily: '"Google Sans Flex", sans-serif', padding: 24 }}>
                 <Story />
             </div>
         ),
@@ -340,7 +340,7 @@ export const AllNodes: Story = {
             gap: 24,
             padding: 32,
             backgroundColor: '#f7f5ff',
-            fontFamily: 'Commissioner, sans-serif',
+            fontFamily: '"Google Sans Flex", sans-serif',
             minHeight: '100vh',
         }}>
             {[

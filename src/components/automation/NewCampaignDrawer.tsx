@@ -65,7 +65,7 @@ export function NewCampaignDrawer({ open, onClose, onSelectTemplate }: NewCampai
                         width: '100%',
                         cursor: 'pointer',
                         textAlign: 'left',
-                        fontFamily: 'Commissioner, sans-serif',
+                        fontFamily: '"Google Sans Flex", sans-serif',
                         transition: 'border-color 150ms, box-shadow 150ms',
                     }}
                     onMouseEnter={e => {

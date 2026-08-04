@@ -5,7 +5,7 @@ const meta: Meta<typeof Avatar> = {
     title: 'Design System/Avatar',
     component: Avatar,
     parameters: { layout: 'centered' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif' }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }}><Story /></div>],
     argTypes: {
         type: { control: 'select', options: ['birdiva', 'client', 'company', 'no-picture'] },
         size: { control: 'radio', options: ['sm', 'md'] },
@@ -23,7 +23,7 @@ export const Company: Story = { args: { type: 'company', size: 'md' } }
 
 export const AllTypes: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }} className="flex items-center gap-4">
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }} className="flex items-center gap-4">
             <div className="flex flex-col items-center gap-2">
                 <Avatar type="birdiva" size="sm" />
                 <span className="text-[11px] text-[var(--color-text-placeholder)]">Birdiva sm</span>

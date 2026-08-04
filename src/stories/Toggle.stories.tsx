@@ -6,7 +6,7 @@ const meta: Meta<typeof Toggle> = {
     title: 'Design System/Toggle',
     component: Toggle,
     parameters: { layout: 'centered' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif' }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }}><Story /></div>],
     argTypes: {
         label: { control: 'text' },
         disabled: { control: 'boolean' },
@@ -25,7 +25,7 @@ export const NoLabel: Story = { args: { label: undefined } }
 
 export const AllStates: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', display: 'flex', flexDirection: 'column', gap: 16 }}>
             <p style={{ fontSize: 11, color: '#7e7c8b', margin: 0 }}>Large</p>
             <Toggle label="Off" size="lg" />
             <Toggle label="On" size="lg" defaultChecked />

@@ -5,7 +5,7 @@ const meta: Meta<typeof FolderNavItem> = {
     title: 'Design System/FolderNavItem',
     component: FolderNavItem,
     parameters: { layout: 'centered' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif', background: '#f9f8ff', padding: 16 }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif', background: '#f9f8ff', padding: 16 }}><Story /></div>],
 }
 export default meta
 type Story = StoryObj<typeof FolderNavItem>
@@ -21,7 +21,7 @@ export const FileItem: Story = { args: { label: 'Industries', isFile: true, dept
 
 export const AllVariants: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', background: '#f9f8ff', padding: 16, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', background: '#f9f8ff', padding: 16, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <FolderNavItem label="Company folder" icon="work" collapsed />
             <FolderNavItem label="Company folder" icon="work" active collapsed={false} />
             <FolderNavItem label="Leads" icon="group" hasChildren={false} />

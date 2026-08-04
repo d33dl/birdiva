@@ -8,7 +8,7 @@ const meta: Meta<typeof Toast> = {
     parameters: { layout: 'centered' },
     decorators: [
         (Story) => (
-            <div style={{ fontFamily: 'Commissioner, sans-serif', minWidth: 360 }}>
+            <div style={{ fontFamily: '"Google Sans Flex", sans-serif', minWidth: 360 }}>
                 <Story />
             </div>
         ),
@@ -78,7 +78,7 @@ export const WithClose: Story = {
 
 export const AllStates: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }} className="flex flex-col gap-4">
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }} className="flex flex-col gap-4">
             <Toast state="neutral" title="Automation started" description="Your campaign is now running." />
             <Toast state="success" title="Message delivered" description="John Doe accepted your connection." />
             <Toast state="warning" title="Rate limit approaching" description="45 of 50 messages sent today." />

@@ -7,6 +7,8 @@ interface DrawerProps {
     onClose: () => void
     title: string
     children: React.ReactNode
+    /** When provided, shows a back arrow before the title */
+    onBack?: () => void
 }
 
 /**
@@ -20,7 +22,7 @@ interface DrawerProps {
  *   title    — heading in the drawer header
  *   children — body content
  */
-export function Drawer({ open, onClose, title, children }: DrawerProps) {
+export function Drawer({ open, onClose, title, children, onBack }: DrawerProps) {
     return (
         <>
             {/* Backdrop */}
@@ -56,7 +58,7 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
                     padding: 'var(--spacing-xxxl) var(--spacing-xxl)',
                     zIndex: 50,
                     overflowY: 'auto',
-                    fontFamily: 'Commissioner, sans-serif',
+                    fontFamily: '"Google Sans Flex", sans-serif',
                     transform: open ? 'translateX(0px)' : 'translateX(100%)',
                     transition: 'transform 200ms ease',
                 }}
@@ -68,15 +70,27 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
                     justifyContent: 'space-between',
                     flexShrink: 0,
                 }}>
-                    <h2 style={{
-                        fontSize: 'var(--text-h3-size)',
-                        fontWeight: 'var(--text-h3-weight)',
-                        lineHeight: 'var(--text-h3-lh)',
-                        color: '#2e2a41',
-                        margin: 0,
-                    }}>
-                        {title}
-                    </h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {onBack && (
+                            <button
+                                type="button"
+                                onClick={onBack}
+                                aria-label="Go back"
+                                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2e2a41', display: 'inline-flex' }}
+                            >
+                                <Icon name="arrow_back" size={20} />
+                            </button>
+                        )}
+                        <h2 style={{
+                            fontSize: 'var(--text-h3-size)',
+                            fontWeight: 'var(--text-h3-weight)',
+                            lineHeight: 'var(--text-h3-lh)',
+                            color: '#2e2a41',
+                            margin: 0,
+                        }}>
+                            {title}
+                        </h2>
+                    </div>
                     <button
                         type="button"
                         onClick={onClose}

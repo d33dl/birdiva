@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Toggle } from '@/components/ui/Toggle'
 import { Icon } from '@/components/ui/Icon'
 import { Tooltip } from '@/components/ui/Tooltip'
-import { TABLE_ROW_HEIGHT, TABLE_BORDER, TableNum, TableRateBadge } from '@/components/ui/TablePrimitives'
+import { TABLE_ROW_HEIGHT, TABLE_BORDER, TableNum, TableRateBadge, TableTagPill } from '@/components/ui/TablePrimitives'
 import { ListItem } from '@/components/ui/Select'
 import type { CampaignRow } from '@/types/campaigns'
 
@@ -75,7 +75,7 @@ function ActionMenu({ campaignId }: { campaignId: string }) {
                         minWidth: 140,
                         listStyle: 'none',
                         margin: 0,
-                        fontFamily: 'Commissioner, sans-serif',
+                        fontFamily: '"Google Sans Flex", sans-serif',
                     }}
                 >
                     <ListItem
@@ -112,7 +112,7 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
     const ROW_H = TABLE_ROW_HEIGHT
 
     return (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: 8, overflow: 'hidden', width: '100%', fontFamily: 'Commissioner, sans-serif' }}>
+        <div style={{ backgroundColor: '#ffffff', borderRadius: 8, overflow: 'hidden', width: '100%', fontFamily: '"Google Sans Flex", sans-serif' }}>
 
             {/* ── Header ── */}
             <div style={{ display: 'flex', height: ROW_H, alignItems: 'center', borderBottom: BORDER, backgroundColor: '#ffffff' }}>
@@ -121,7 +121,7 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                 <button
                     type="button"
                     onClick={sortByName}
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, height: '100%', flex: '1 1 0', minWidth: 160, padding: '0 20px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Commissioner, sans-serif' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 4, height: '100%', flex: '1 1 0', minWidth: 160, padding: '0 20px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: '"Google Sans Flex", sans-serif' }}
                 >
                     <span style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41', whiteSpace: 'nowrap' }}>Campaign</span>
                     <Icon name="sort_by_alpha" size={20} className="text-[#7e7c8b]" />
@@ -208,24 +208,7 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                     {/* Tags cell */}
                     <div style={{ flex: '1 0 0', maxWidth: 180, height: '100%', display: 'flex', alignItems: 'center', gap: 4, padding: '0 20px' }}>
                         {row.tags.map(tag => (
-                            <span
-                                key={tag.id}
-                                style={{
-                                    backgroundColor: '#fbfaff',
-                                    height: 20,
-                                    padding: 4,
-                                    borderRadius: 4,
-                                    fontSize: 'var(--text-caption-sm-size)',
-                                    lineHeight: 'normal',
-                                    color: '#2e2a41',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    whiteSpace: 'nowrap',
-                                    flexShrink: 0,
-                                }}
-                            >
-                                {tag.label}
-                            </span>
+                            <TableTagPill key={tag.id} label={tag.label} />
                         ))}
                     </div>
 

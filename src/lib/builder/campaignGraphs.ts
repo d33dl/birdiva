@@ -22,25 +22,38 @@ const MSG_STATS = [
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function endNode(id: string, successHandleId: string): ActionNodeData {
+function endNode(): ActionNodeData {
     return {
         icon: 'block',
         title: 'End automation',
         delay: '0 min',
         stats: STATS,
-        conditions: [{ id: successHandleId, semantic: 'success', label: 'Success', iconName: 'check', iconColor: '#41dbb6' }],
+        hideOutputButton: true,
     }
 }
 
-function connReqNode(prefix: string): ActionNodeData {
+function connReqNode(): ActionNodeData {
     return {
         icon: 'person_add',
         title: 'Connection request',
         delay: '1 min',
+        stats: [
+            { label: 'Skipped',     value: 0, color: '#2e2a41' },
+            { label: 'Complete',    value: 0, color: '#41dbb6' },
+            { label: 'In progress', value: 0, color: '#7b61ff' },
+        ],
+        bottomHandleSemantic: 'after-connection-request',
+    }
+}
+
+function checkConnNode(prefix: string): ActionNodeData {
+    return {
+        icon: 'person_check',
+        title: 'Check connection',
         stats: STATS,
         conditions: [
             { id: `${prefix}-not-connected`, semantic: 'not-connected', label: 'Not connected', iconName: 'chat_error', iconColor: '#ff6f9a' },
-            { id: `${prefix}-connected`, semantic: 'connected', label: 'Connected', iconName: 'check', iconColor: '#41dbb6' },
+            { id: `${prefix}-connected`,     semantic: 'connected',     label: 'Connected',     iconName: 'check',      iconColor: '#41dbb6' },
         ],
     }
 }
@@ -53,18 +66,24 @@ function buildC1(y: number): { nodes: FlowNode[]; edges: Edge[] } {
             id: 'c1-conn-req',
             type: 'action',
             position: { x: 300, y },
-            data: connReqNode('c1') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            data: connReqNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+        },
+        {
+            id: 'c1-check-conn',
+            type: 'action',
+            position: { x: 300, y: y + 220 },
+            data: checkConnNode('c1') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c1-end-nc',
             type: 'action',
-            position: { x: 120, y: y + 380 },
-            data: endNode('c1-end-nc', 'c1-end-nc-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 120, y: y + 560 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c1-send-msg',
             type: 'action',
-            position: { x: 480, y: y + 380 },
+            position: { x: 480, y: y + 560 },
             data: {
                 icon: 'mail',
                 title: 'Send message',
@@ -80,38 +99,30 @@ function buildC1(y: number): { nodes: FlowNode[]; edges: Edge[] } {
         {
             id: 'c1-end-do',
             type: 'action',
-            position: { x: 300, y: y + 760 },
-            data: endNode('c1-end-do', 'c1-end-do-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 300, y: y + 940 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c1-notify',
             type: 'action',
-            position: { x: 640, y: y + 760 },
+            position: { x: 640, y: y + 940 },
             data: {
                 icon: 'add_alert',
                 title: 'Send me notification',
                 delay: '0 min',
                 stats: STATS,
-                conditions: [
-                    { id: 'c1-notify-success', semantic: 'success', label: 'Success', iconName: 'check', iconColor: '#41dbb6' },
-                ],
+                hideOutputButton: true,
             } as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
-        },
-        {
-            id: 'c1-end-s',
-            type: 'action',
-            position: { x: 640, y: y + 1120 },
-            data: endNode('c1-end-s', 'c1-end-s-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
     ]
 
     const edges: Edge[] = [
         { id: 'e-senders-c1', source: 'assign-senders', target: 'c1-conn-req', style: ES },
-        { id: 'e-c1-connreq-endnc', source: 'c1-conn-req', target: 'c1-end-nc', sourceHandle: 'c1-not-connected', style: ES },
-        { id: 'e-c1-connreq-sendmsg', source: 'c1-conn-req', target: 'c1-send-msg', sourceHandle: 'c1-connected', style: ES },
+        { id: 'e-c1-connreq-check', source: 'c1-conn-req', target: 'c1-check-conn', sourceHandle: 'after-connection-request', style: ES },
+        { id: 'e-c1-check-endnc', source: 'c1-check-conn', target: 'c1-end-nc', sourceHandle: 'c1-not-connected', style: ES },
+        { id: 'e-c1-check-sendmsg', source: 'c1-check-conn', target: 'c1-send-msg', sourceHandle: 'c1-connected', style: ES },
         { id: 'e-c1-sendmsg-enddo', source: 'c1-send-msg', target: 'c1-end-do', sourceHandle: 'c1-didnt-open', style: ES },
         { id: 'e-c1-sendmsg-notify', source: 'c1-send-msg', target: 'c1-notify', sourceHandle: 'c1-opened', style: ES },
-        { id: 'e-c1-notify-ends', source: 'c1-notify', target: 'c1-end-s', sourceHandle: 'c1-notify-success', style: ES },
     ]
 
     return { nodes, edges }
@@ -139,7 +150,7 @@ function buildC2(y: number): { nodes: FlowNode[]; edges: Edge[] } {
             id: 'c2-end-do',
             type: 'action',
             position: { x: 120, y: y + 380 },
-            data: endNode('c2-end-do', 'c2-end-do-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c2-notify',
@@ -150,16 +161,8 @@ function buildC2(y: number): { nodes: FlowNode[]; edges: Edge[] } {
                 title: 'Send me notification',
                 delay: '0 min',
                 stats: STATS,
-                conditions: [
-                    { id: 'c2-notify-success', semantic: 'success', label: 'Success', iconName: 'check', iconColor: '#41dbb6' },
-                ],
+                hideOutputButton: true,
             } as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
-        },
-        {
-            id: 'c2-end-s',
-            type: 'action',
-            position: { x: 480, y: y + 760 },
-            data: endNode('c2-end-s', 'c2-end-s-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
     ]
 
@@ -167,7 +170,6 @@ function buildC2(y: number): { nodes: FlowNode[]; edges: Edge[] } {
         { id: 'e-senders-c2', source: 'assign-senders', target: 'c2-send-msg', style: ES },
         { id: 'e-c2-sendmsg-enddo', source: 'c2-send-msg', target: 'c2-end-do', sourceHandle: 'c2-didnt-open', style: ES },
         { id: 'e-c2-sendmsg-notify', source: 'c2-send-msg', target: 'c2-notify', sourceHandle: 'c2-opened', style: ES },
-        { id: 'e-c2-notify-ends', source: 'c2-notify', target: 'c2-end-s', sourceHandle: 'c2-notify-success', style: ES },
     ]
 
     return { nodes, edges }
@@ -179,24 +181,30 @@ function buildC3(y: number): { nodes: FlowNode[]; edges: Edge[] } {
             id: 'c3-conn-req',
             type: 'action',
             position: { x: 300, y },
-            data: connReqNode('c3') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            data: connReqNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+        },
+        {
+            id: 'c3-check-conn',
+            type: 'action',
+            position: { x: 300, y: y + 220 },
+            data: checkConnNode('c3') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c3-delay-nc',
             type: 'small',
-            position: { x: 120, y: y + 380 },
+            position: { x: 120, y: y + 560 },
             data: { label: 'Delay: 3 days' } as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c3-end-nc',
             type: 'action',
-            position: { x: 120, y: y + 540 },
-            data: endNode('c3-end-nc', 'c3-end-nc-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 120, y: y + 720 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c3-send-msg',
             type: 'action',
-            position: { x: 480, y: y + 380 },
+            position: { x: 480, y: y + 560 },
             data: {
                 icon: 'mail',
                 title: 'Send message',
@@ -212,22 +220,23 @@ function buildC3(y: number): { nodes: FlowNode[]; edges: Edge[] } {
         {
             id: 'c3-end-o',
             type: 'action',
-            position: { x: 480, y: y + 760 },
-            data: endNode('c3-end-o', 'c3-end-o-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 480, y: y + 940 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c3-end-do',
             type: 'action',
-            position: { x: 300, y: y + 760 },
-            data: endNode('c3-end-do', 'c3-end-do-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 300, y: y + 940 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
     ]
 
     const edges: Edge[] = [
         { id: 'e-senders-c3', source: 'assign-senders', target: 'c3-conn-req', style: ES },
-        { id: 'e-c3-connreq-delay', source: 'c3-conn-req', target: 'c3-delay-nc', sourceHandle: 'c3-not-connected', style: ES },
+        { id: 'e-c3-connreq-check', source: 'c3-conn-req', target: 'c3-check-conn', sourceHandle: 'after-connection-request', style: ES },
+        { id: 'e-c3-check-delay', source: 'c3-check-conn', target: 'c3-delay-nc', sourceHandle: 'c3-not-connected', style: ES },
         { id: 'e-c3-delay-endnc', source: 'c3-delay-nc', target: 'c3-end-nc', style: ES },
-        { id: 'e-c3-connreq-sendmsg', source: 'c3-conn-req', target: 'c3-send-msg', sourceHandle: 'c3-connected', style: ES },
+        { id: 'e-c3-check-sendmsg', source: 'c3-check-conn', target: 'c3-send-msg', sourceHandle: 'c3-connected', style: ES },
         { id: 'e-c3-sendmsg-endo', source: 'c3-send-msg', target: 'c3-end-o', sourceHandle: 'c3-opened', style: ES },
         { id: 'e-c3-sendmsg-enddo', source: 'c3-send-msg', target: 'c3-end-do', sourceHandle: 'c3-didnt-open', style: ES },
     ]
@@ -241,26 +250,33 @@ function buildC4(y: number): { nodes: FlowNode[]; edges: Edge[] } {
             id: 'c4-conn-req',
             type: 'action',
             position: { x: 300, y },
-            data: connReqNode('c4') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            data: connReqNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+        },
+        {
+            id: 'c4-check-conn',
+            type: 'action',
+            position: { x: 300, y: y + 220 },
+            data: checkConnNode('c4') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c4-end-nc',
             type: 'action',
-            position: { x: 120, y: y + 380 },
-            data: endNode('c4-end-nc', 'c4-end-nc-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 120, y: y + 560 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c4-end-c',
             type: 'action',
-            position: { x: 480, y: y + 380 },
-            data: endNode('c4-end-c', 'c4-end-c-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 480, y: y + 560 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
     ]
 
     const edges: Edge[] = [
         { id: 'e-senders-c4', source: 'assign-senders', target: 'c4-conn-req', style: ES },
-        { id: 'e-c4-connreq-endnc', source: 'c4-conn-req', target: 'c4-end-nc', sourceHandle: 'c4-not-connected', style: ES },
-        { id: 'e-c4-connreq-endc', source: 'c4-conn-req', target: 'c4-end-c', sourceHandle: 'c4-connected', style: ES },
+        { id: 'e-c4-connreq-check', source: 'c4-conn-req', target: 'c4-check-conn', sourceHandle: 'after-connection-request', style: ES },
+        { id: 'e-c4-check-endnc', source: 'c4-check-conn', target: 'c4-end-nc', sourceHandle: 'c4-not-connected', style: ES },
+        { id: 'e-c4-check-endc', source: 'c4-check-conn', target: 'c4-end-c', sourceHandle: 'c4-connected', style: ES },
     ]
 
     return { nodes, edges }
@@ -272,24 +288,30 @@ function buildC5(y: number): { nodes: FlowNode[]; edges: Edge[] } {
             id: 'c5-conn-req',
             type: 'action',
             position: { x: 300, y },
-            data: connReqNode('c5') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            data: connReqNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+        },
+        {
+            id: 'c5-check-conn',
+            type: 'action',
+            position: { x: 300, y: y + 220 },
+            data: checkConnNode('c5') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c5-delay-nc',
             type: 'small',
-            position: { x: 80, y: y + 380 },
+            position: { x: 80, y: y + 560 },
             data: { label: 'Delay: 5 days' } as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c5-end-nc',
             type: 'action',
-            position: { x: 80, y: y + 560 },
-            data: endNode('c5-end-nc', 'c5-end-nc-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 80, y: y + 740 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c5-send-msg',
             type: 'action',
-            position: { x: 520, y: y + 380 },
+            position: { x: 520, y: y + 560 },
             data: {
                 icon: 'mail',
                 title: 'Send message',
@@ -305,39 +327,31 @@ function buildC5(y: number): { nodes: FlowNode[]; edges: Edge[] } {
         {
             id: 'c5-end-do',
             type: 'action',
-            position: { x: 360, y: y + 760 },
-            data: endNode('c5-end-do', 'c5-end-do-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
+            position: { x: 360, y: y + 940 },
+            data: endNode() as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
         {
             id: 'c5-notify',
             type: 'action',
-            position: { x: 680, y: y + 760 },
+            position: { x: 680, y: y + 940 },
             data: {
                 icon: 'add_alert',
                 title: 'Send me notification',
                 delay: '0 min',
                 stats: STATS,
-                conditions: [
-                    { id: 'c5-notify-success', semantic: 'success', label: 'Success', iconName: 'check', iconColor: '#41dbb6' },
-                ],
+                hideOutputButton: true,
             } as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
-        },
-        {
-            id: 'c5-end-s',
-            type: 'action',
-            position: { x: 680, y: y + 1120 },
-            data: endNode('c5-end-s', 'c5-end-s-success') as unknown as SmallNodeData | ActionNodeData | ContactListNodeData | SenderProfileNodeData,
         },
     ]
 
     const edges: Edge[] = [
         { id: 'e-senders-c5', source: 'assign-senders', target: 'c5-conn-req', style: ES },
-        { id: 'e-c5-connreq-delay', source: 'c5-conn-req', target: 'c5-delay-nc', sourceHandle: 'c5-not-connected', style: ES },
+        { id: 'e-c5-connreq-check', source: 'c5-conn-req', target: 'c5-check-conn', sourceHandle: 'after-connection-request', style: ES },
+        { id: 'e-c5-check-delay', source: 'c5-check-conn', target: 'c5-delay-nc', sourceHandle: 'c5-not-connected', style: ES },
         { id: 'e-c5-delay-endnc', source: 'c5-delay-nc', target: 'c5-end-nc', style: ES },
-        { id: 'e-c5-connreq-sendmsg', source: 'c5-conn-req', target: 'c5-send-msg', sourceHandle: 'c5-connected', style: ES },
+        { id: 'e-c5-check-sendmsg', source: 'c5-check-conn', target: 'c5-send-msg', sourceHandle: 'c5-connected', style: ES },
         { id: 'e-c5-sendmsg-enddo', source: 'c5-send-msg', target: 'c5-end-do', sourceHandle: 'c5-didnt-open', style: ES },
         { id: 'e-c5-sendmsg-notify', source: 'c5-send-msg', target: 'c5-notify', sourceHandle: 'c5-opened', style: ES },
-        { id: 'e-c5-notify-ends', source: 'c5-notify', target: 'c5-end-s', sourceHandle: 'c5-notify-success', style: ES },
     ]
 
     return { nodes, edges }

@@ -47,7 +47,7 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
                 border: '1px solid #e9e5ff',
                 borderRadius: 8,
                 padding: '10px 14px',
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
                 boxShadow: '0 4px 12px 0 #0000001f',
             }}
         >
@@ -80,7 +80,7 @@ export function LineChart({
     className = '',
 }: LineChartProps) {
     return (
-        <div className={className} style={{ width: '100%', height, fontFamily: 'Commissioner, sans-serif' }}>
+        <div className={className} style={{ width: '100%', height, fontFamily: '"Google Sans Flex", sans-serif' }}>
             <ResponsiveContainer width="100%" height="100%">
                 <ReLineChart data={data}>
                     {showGrid && (
@@ -90,12 +90,12 @@ export function LineChart({
                         dataKey={xKey}
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 'var(--text-caption-lg-size)' as never, fill: '#7e7c8b', fontFamily: 'Commissioner, sans-serif' }}
+                        tick={{ fontSize: 'var(--text-caption-lg-size)' as never, fill: '#7e7c8b', fontFamily: '"Google Sans Flex", sans-serif' }}
                     />
                     <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 'var(--text-caption-lg-size)' as never, fill: '#7e7c8b', fontFamily: 'Commissioner, sans-serif' }}
+                        tick={{ fontSize: 'var(--text-caption-lg-size)' as never, fill: '#7e7c8b', fontFamily: '"Google Sans Flex", sans-serif' }}
                         width={40}
                     />
                     <Tooltip content={<ChartTooltip />} />
@@ -103,7 +103,7 @@ export function LineChart({
                         <Legend
                             iconType="circle"
                             iconSize={8}
-                            wrapperStyle={{ fontSize: 'var(--text-caption-lg-size)', fontFamily: 'Commissioner, sans-serif', color: '#2e2a41', paddingTop: 16 }}
+                            wrapperStyle={{ fontSize: 'var(--text-caption-lg-size)', fontFamily: '"Google Sans Flex", sans-serif', color: '#2e2a41', paddingTop: 16 }}
                         />
                     )}
                     {series.map((s, i) => (

@@ -6,7 +6,7 @@ const meta: Meta<typeof Attachment> = {
     component: Attachment,
     parameters: { layout: 'centered' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', padding: 24, background: '#f9f8ff' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', padding: 24, background: '#f9f8ff' }}>
             <Story />
         </div>
     )],

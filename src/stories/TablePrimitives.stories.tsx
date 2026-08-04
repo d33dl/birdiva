@@ -6,7 +6,7 @@ const meta: Meta = {
     title: 'Design System/TablePrimitives',
     parameters: { layout: 'centered' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', padding: '40px 24px' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', padding: '40px 24px' }}>
             <Story />
         </div>
     )],

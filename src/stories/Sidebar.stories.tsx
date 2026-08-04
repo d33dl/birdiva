@@ -6,7 +6,7 @@ import { FolderNavItem } from '@/components/ui/FolderNavItem'
 const meta: Meta = {
     title: 'Design System/Sidebar',
     parameters: { layout: 'fullscreen' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif', height: '100vh', display: 'flex' }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif', height: '100vh', display: 'flex' }}><Story /></div>],
 }
 export default meta
 type Story = StoryObj
@@ -14,41 +14,15 @@ type Story = StoryObj
 // ─── Default variant ──────────────────────────────────────────────────────────
 
 export const Free: Story = {
-    render: () => <Sidebar accountType="free" userName="Fura" model="SMB Strategist" />,
+    render: () => <Sidebar accountType="free" userName="Fura" />,
 }
 
 export const Pro: Story = {
-    render: () => <Sidebar accountType="pro" userName="Fura" model="SMB Strategist" />,
+    render: () => <Sidebar accountType="pro" userName="Fura" />,
 }
 
 export const WithActiveItem: Story = {
-    render: () => <Sidebar accountType="pro" userName="Fura" model="SMB Strategist" activeId="company" />,
-}
-
-// ─── Automation variant ───────────────────────────────────────────────────────
-
-export const AutomationDefault: Story = {
-    render: () => (
-        <Sidebar
-            variant="automation"
-            campaignName="Company Name"
-            accountType="free"
-            userName="Fura"
-            activeId="dashboard"
-        />
-    ),
-}
-
-export const AutomationPro: Story = {
-    render: () => (
-        <Sidebar
-            variant="automation"
-            campaignName="Acme Corp"
-            accountType="pro"
-            userName="Fura"
-            activeId="automation"
-        />
-    ),
+    render: () => <Sidebar accountType="pro" userName="Fura" activeId="product-overview" />,
 }
 
 
@@ -72,10 +46,10 @@ export const LowerMenuPro: Story = {
     parameters: { layout: 'centered' },
 }
 
-export const LowerMenuCollapsed: Story = {
+export const LowerMenuCompact: Story = {
     render: () => (
-        <div style={{ padding: 16, background: '#f9f8ff' }}>
-            <LowerMenu accountType="free" userName="Fura" collapsed />
+        <div style={{ padding: 16, background: '#f9f8ff', width: 200 }}>
+            <LowerMenu accountType="free" userName="Fura" />
         </div>
     ),
     parameters: { layout: 'centered' },

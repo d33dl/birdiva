@@ -92,7 +92,7 @@ function MiniCalendar({ year, month, from, to, hovered, selectionMode, pickingEn
     while (cells.length % 7 !== 0) cells.push(null)
 
     return (
-        <div style={{ width: 224, fontFamily: 'Commissioner, sans-serif' }}>
+        <div style={{ width: 224, fontFamily: '"Google Sans Flex", sans-serif' }}>
             {/* Day header */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
                 {DAY_LABELS.map(d => (
@@ -136,7 +136,7 @@ function MiniCalendar({ year, month, from, to, hovered, selectionMode, pickingEn
                                 height: 28, width: '100%', border: 'none', cursor: isDisabled ? 'default' : 'pointer',
                                 backgroundColor: bg, color, borderRadius, fontWeight,
                                 fontSize: 12, outline: today && !isFrom && !isTo ? '1px solid #c7bfe9' : 'none',
-                                fontFamily: 'Commissioner, sans-serif',
+                                fontFamily: '"Google Sans Flex", sans-serif',
                             }}
                         >
                             {date.getDate()}
@@ -242,7 +242,7 @@ export function DateRangePicker({ value, onChange, className = '' }: DateRangePi
     const isCustomMode = draft.preset === 'between' || draft.preset === 'since'
 
     return (
-        <div ref={ref} style={{ position: 'relative', display: 'inline-block', fontFamily: 'Commissioner, sans-serif' }} className={className}>
+        <div ref={ref} style={{ position: 'relative', display: 'inline-block', fontFamily: '"Google Sans Flex", sans-serif' }} className={className}>
             {/* ── Trigger ── */}
             <button
                 type="button"
@@ -285,7 +285,7 @@ export function DateRangePicker({ value, onChange, className = '' }: DateRangePi
                                         color: '#2e2a41',
                                         fontSize: 'var(--text-caption-lg-size)',
                                         lineHeight: 'var(--text-caption-lg-lh)',
-                                        fontFamily: 'Commissioner, sans-serif',
+                                        fontFamily: '"Google Sans Flex", sans-serif',
                                     }}
                                 >
                                     {presetLabel(p)}
@@ -304,7 +304,7 @@ export function DateRangePicker({ value, onChange, className = '' }: DateRangePi
                                         color: '#2e2a41',
                                         fontSize: 'var(--text-caption-lg-size)',
                                         lineHeight: 'var(--text-caption-lg-lh)',
-                                        fontFamily: 'Commissioner, sans-serif',
+                                        fontFamily: '"Google Sans Flex", sans-serif',
                                     }}
                                 >
                                     {presetLabel(mode)}
@@ -370,7 +370,7 @@ export function DateRangePicker({ value, onChange, className = '' }: DateRangePi
                                 style={{
                                     border: 'none', cursor: 'pointer', borderRadius: 8,
                                     padding: '8px 16px', backgroundColor: '#e9e5ff',
-                                    color: '#7b61ff', fontFamily: 'Commissioner, sans-serif',
+                                    color: '#7b61ff', fontFamily: '"Google Sans Flex", sans-serif',
                                     fontSize: 'var(--text-btn-sm-size)', fontWeight: 'var(--text-btn-sm-weight)',
                                 }}
                             >
@@ -382,7 +382,7 @@ export function DateRangePicker({ value, onChange, className = '' }: DateRangePi
                                 style={{
                                     border: 'none', cursor: 'pointer', borderRadius: 8,
                                     padding: '8px 16px', backgroundColor: '#7b61ff',
-                                    color: '#ffffff', fontFamily: 'Commissioner, sans-serif',
+                                    color: '#ffffff', fontFamily: '"Google Sans Flex", sans-serif',
                                     fontSize: 'var(--text-btn-sm-size)', fontWeight: 'var(--text-btn-sm-weight)',
                                 }}
                             >

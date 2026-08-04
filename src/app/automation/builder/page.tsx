@@ -1,7 +1,7 @@
 'use client'
 
 import { useSearchParams, useRouter } from 'next/navigation'
-import { useState, useCallback, Suspense } from 'react'
+import { useState, useEffect, useCallback, Suspense } from 'react'
 import {
     ReactFlow,
     Background,
@@ -15,7 +15,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 
-import { BuilderStepper } from '@/components/builder/BuilderStepper'
+import { Icon } from '@/components/ui/Icon'
 import { SmallNode, type SmallNodeData } from '@/components/builder/nodes/SmallNode'
 import { ActionNode, type ActionNodeData } from '@/components/builder/nodes/ActionNode'
 import { SenderProfileNode, type SenderProfileNodeData } from '@/components/builder/nodes/SenderProfileNode'
@@ -31,6 +31,143 @@ import { serializeWorkflow } from '@/lib/builder/workflow'
 import type { ContactListItem, SenderProfile } from '@/lib/mock-data/builder'
 import { buildCampaignGraph } from '@/lib/builder/campaignGraphs'
 import { MOCK_CAMPAIGNS_LIST } from '@/lib/mock-data/campaigns'
+
+// ─── Top bar ──────────────────────────────────────────────────────────────────
+
+/** Floating nameplate card — overlaid inside the canvas at top-left (Figma 14180:10753) */
+function BuilderNameplate({ campaignName, onBack, onSave, onNameChange }: {
+    campaignName: string
+    onBack: () => void
+    onSave: () => void
+    onNameChange: (name: string) => void
+}) {
+    const [editing, setEditing] = useState(false)
+    const [draft, setDraft] = useState(campaignName)
+
+    useEffect(() => { setDraft(campaignName) }, [campaignName])
+
+    function commit() {
+        const trimmed = draft.trim() || campaignName
+        onNameChange(trimmed)
+        setDraft(trimmed)
+        setEditing(false)
+    }
+
+    return (
+        <div style={{
+            width: 374,
+            height: 72,
+            backgroundColor: '#ffffff',
+            borderRadius: 8,
+            boxShadow: '0px 4px 12px 0px rgba(0,0,0,0.12)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            paddingLeft: 12,
+            paddingRight: 12,
+            paddingTop: 8,
+            paddingBottom: 8,
+            boxSizing: 'border-box',
+            fontFamily: '"Google Sans Flex", sans-serif',
+        }}>
+            {/* Back arrow */}
+            <button
+                type="button"
+                onClick={onBack}
+                style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#2e2a41',
+                    padding: 0,
+                    flexShrink: 0,
+                    width: 24,
+                    height: 24,
+                }}
+            >
+                <Icon name="arrow_back" size={24} />
+            </button>
+
+            {/* Campaign name input field */}
+            <div
+                style={{
+                    width: 240,
+                    minHeight: 44,
+                    border: '1px solid #c7bfe9',
+                    borderRadius: 8,
+                    padding: '12px 16px',
+                    boxSizing: 'border-box',
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexShrink: 0,
+                    cursor: 'text',
+                    overflow: 'hidden',
+                }}
+                onClick={() => !editing && setEditing(true)}
+            >
+                {editing ? (
+                    <input
+                        autoFocus
+                        value={draft}
+                        onChange={e => setDraft(e.target.value)}
+                        onBlur={commit}
+                        onKeyDown={e => { if (e.key === 'Enter') commit() }}
+                        style={{
+                            width: '100%',
+                            fontSize: 15,
+                            color: '#2e2a41',
+                            border: 'none',
+                            background: 'none',
+                            outline: 'none',
+                            fontFamily: '"Google Sans Flex", sans-serif',
+                            lineHeight: '20px',
+                            padding: 0,
+                        }}
+                    />
+                ) : (
+                    <span style={{
+                        fontSize: 15,
+                        color: campaignName ? '#2e2a41' : '#7e7c8b',
+                        lineHeight: '20px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        width: '100%',
+                        userSelect: 'none',
+                    }}>
+                        {campaignName || 'New campaign'}
+                    </span>
+                )}
+            </div>
+
+            {/* Save button */}
+            <button
+                type="button"
+                onClick={onSave}
+                style={{
+                    flex: 1,
+                    minHeight: 44,
+                    backgroundColor: '#7b61ff',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 8,
+                    padding: '12px 16px',
+                    fontSize: 15,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    fontFamily: '"Google Sans Flex", sans-serif',
+                    lineHeight: '20px',
+                    whiteSpace: 'nowrap',
+                }}
+            >
+                Save
+            </button>
+        </div>
+    )
+}
 
 // ─── Node & edge types ────────────────────────────────────────────────────────
 
@@ -59,19 +196,32 @@ const CONNECT_FOLLOWUP_NODES: FlowNode[] = [
     {
         id: 'start',
         type: 'small',
-        // SmallNode "Start" ≈ 65 px wide → old left 280 → center 312
         position: { x: 280, y: 40 },
         data: { label: 'Start', isStart: true } satisfies SmallNodeData,
     },
     {
         id: 'conn-req',
         type: 'action',
-        // ActionNode 288 px → old left 136 → center 280
         position: { x: 280, y: 130 },
         data: {
             icon: 'person_add',
             title: 'Connection request',
             delay: '1 min',
+            stats: [
+                { label: 'Skipped',     value: 0, color: '#2e2a41' },
+                { label: 'Complete',    value: 0, color: '#41dbb6' },
+                { label: 'In progress', value: 0, color: '#7b61ff' },
+            ],
+            bottomHandleSemantic: 'after-connection-request',
+        } satisfies ActionNodeData,
+    },
+    {
+        id: 'check-conn',
+        type: 'action',
+        position: { x: 280, y: 360 },
+        data: {
+            icon: 'person_check',
+            title: 'Check connection',
             stats: COMMON_STATS,
             conditions: [
                 { id: 'not-connected', semantic: 'not-connected', label: 'Not connected', iconName: 'chat_error', iconColor: '#ff6f9a' },
@@ -82,8 +232,7 @@ const CONNECT_FOLLOWUP_NODES: FlowNode[] = [
     {
         id: 'send-msg',
         type: 'action',
-        // ActionNode 288 px → old left 480 → center 624
-        position: { x: 624, y: 460 },
+        position: { x: 624, y: 680 },
         data: {
             icon: 'mail',
             title: 'Send message',
@@ -103,37 +252,35 @@ const CONNECT_FOLLOWUP_NODES: FlowNode[] = [
     {
         id: 'end',
         type: 'action',
-        // ActionNode 288 px → old left 136 → center 280
-        position: { x: 280, y: 460 },
+        position: { x: 280, y: 680 },
         data: {
             icon: 'block',
             title: 'End automation',
             delay: '0 min',
             stats: COMMON_STATS,
-            conditions: [
-                { id: 'success', semantic: 'success', label: 'Success', iconName: 'check', iconColor: '#41dbb6' },
-            ],
+            hideOutputButton: true,
         } satisfies ActionNodeData,
     },
     {
         id: 'notify',
         type: 'action',
-        // ActionNode 288 px → old left 480 → center 624
-        position: { x: 624, y: 880 },
+        position: { x: 624, y: 1080 },
         data: {
             icon: 'add_alert',
             title: 'Send me notification',
             delay: '0 min',
             stats: COMMON_STATS,
+            hideOutputButton: true,
         } satisfies ActionNodeData,
     },
 ]
 
 const CONNECT_FOLLOWUP_EDGES: Edge[] = [
-    { id: 'e-start-conn',  source: 'start',    target: 'conn-req', style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
-    { id: 'e-conn-end',    source: 'conn-req', target: 'end',      sourceHandle: 'not-connected', style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
-    { id: 'e-conn-msg',    source: 'conn-req', target: 'send-msg', sourceHandle: 'connected',     style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
-    { id: 'e-msg-notify',  source: 'send-msg', target: 'notify',   sourceHandle: 'opened',        style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
+    { id: 'e-start-conn',   source: 'start',      target: 'conn-req',  style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
+    { id: 'e-conn-check',   source: 'conn-req',   target: 'check-conn', sourceHandle: 'after-connection-request', style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
+    { id: 'e-check-end',    source: 'check-conn', target: 'end',        sourceHandle: 'not-connected', style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
+    { id: 'e-check-msg',    source: 'check-conn', target: 'send-msg',   sourceHandle: 'connected',     style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
+    { id: 'e-msg-notify',   source: 'send-msg',   target: 'notify',     sourceHandle: 'opened',        style: { stroke: '#c7bfe9', strokeWidth: 1.5 } },
 ]
 
 // ── Initial 3-node setup canvas (shown for all new campaigns) ─────────────────
@@ -207,7 +354,6 @@ function BuilderCanvas() {
     const template = searchParams.get('template') as CampaignTemplateId | null
     const campaignId = searchParams.get('campaign')
 
-    const [currentStep, setCurrentStep] = useState(1)
     const [activeDrawer, setActiveDrawer] = useState<BuilderDrawerType | null>(null)
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
     const [addSenderDrawerOpen, setAddSenderDrawerOpen] = useState(false)
@@ -231,22 +377,14 @@ function BuilderCanvas() {
     )
 
     function handleBack() {
-        if (currentStep > 1) {
-            setCurrentStep((s) => s - 1)
-        } else {
-            router.push('/automation/automation')
-        }
+        router.push('/automation/automation')
     }
 
-    function handleNext() {
-        if (currentStep === 4) {
-            const result = serializeWorkflow(nodes, edges)
-            console.log('Campaign workflow:', JSON.stringify(result, null, 2))
-            setSaved(true)
-            setTimeout(() => router.push('/automation/automation'), 2000)
-        } else {
-            setCurrentStep((s) => s + 1)
-        }
+    function handleSave() {
+        const result = serializeWorkflow(nodes, edges)
+        console.log('Campaign workflow:', JSON.stringify(result, null, 2))
+        setSaved(true)
+        setTimeout(() => router.push('/automation/automation'), 2000)
     }
 
     // ─── Context callbacks ────────────────────────────────────────────────────
@@ -379,18 +517,9 @@ function BuilderCanvas() {
             addSendersToNode,
             deleteNode,
         }}>
-            <div style={{ display: 'flex', height: '100%', backgroundColor: '#fbfaff', overflow: 'hidden' }}>
-                {/* Step wizard sidebar */}
-                <BuilderStepper
-                    campaignName={campaignName}
-                    currentStep={currentStep}
-                    onBack={handleBack}
-                    onNext={handleNext}
-                    onCampaignNameChange={setCampaignName}
-                />
-
-                {/* React Flow canvas */}
-                <div style={{ flex: 1, position: 'relative' }}>
+            <div style={{ height: '100%', backgroundColor: '#fbfaff', overflow: 'hidden', padding: 20, boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
+                {/* Canvas with border + nameplate overlay */}
+                <div style={{ flex: 1, position: 'relative', border: '1px solid #c7bfe9', borderRadius: 20, overflow: 'hidden' }}>
                     <ReactFlow
                         nodes={nodes}
                         edges={edges}
@@ -415,6 +544,16 @@ function BuilderCanvas() {
                             size={1.5}
                         />
                     </ReactFlow>
+
+                    {/* Nameplate overlay — top-left corner of canvas */}
+                    <div style={{ position: 'absolute', top: 23, left: 23, zIndex: 10 }}>
+                        <BuilderNameplate
+                            campaignName={campaignName}
+                            onBack={handleBack}
+                            onSave={handleSave}
+                            onNameChange={setCampaignName}
+                        />
+                    </div>
                 </div>
             </div>
 

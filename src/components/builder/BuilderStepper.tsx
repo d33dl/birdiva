@@ -59,7 +59,7 @@ export function BuilderStepper({ campaignName, currentStep, onBack, onNext, onCa
             display: 'flex',
             flexDirection: 'column',
             height: '100%',
-            fontFamily: 'Commissioner, sans-serif',
+            fontFamily: '"Google Sans Flex", sans-serif',
         }}>
             {/* Campaign name header */}
             <div style={{
@@ -81,7 +81,7 @@ export function BuilderStepper({ campaignName, currentStep, onBack, onNext, onCa
                             fontSize: 15,
                             fontWeight: 700,
                             color: '#2e2a41',
-                            fontFamily: 'Commissioner, sans-serif',
+                            fontFamily: '"Google Sans Flex", sans-serif',
                             border: 'none',
                             borderBottom: '1px solid #c7bfe9',
                             outline: 'none',

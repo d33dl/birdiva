@@ -45,7 +45,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: any[] }
                 border: '1px solid #e9e5ff',
                 borderRadius: 8,
                 padding: '10px 14px',
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
                 boxShadow: '0 4px 12px 0 #0000001f',
             }}
         >
@@ -78,7 +78,7 @@ export function DonutChart({
     }))
 
     return (
-        <div className={className} style={{ width: '100%', height, fontFamily: 'Commissioner, sans-serif', position: 'relative' }}>
+        <div className={className} style={{ width: '100%', height, fontFamily: '"Google Sans Flex", sans-serif', position: 'relative' }}>
             <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                     <Pie
@@ -102,7 +102,7 @@ export function DonutChart({
                             iconType="circle"
                             iconSize={8}
                             formatter={(value) => (
-                                <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#2e2a41', fontFamily: 'Commissioner, sans-serif' }}>
+                                <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif' }}>
                                     {value}
                                 </span>
                             )}

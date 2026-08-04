@@ -5,7 +5,7 @@ const meta: Meta = {
     title: 'Design System/NavHeader',
     parameters: { layout: 'centered' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', padding: 32, background: '#f9f8ff' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', padding: 32, background: '#f9f8ff' }}>
             <Story />
         </div>
     )],

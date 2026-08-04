@@ -67,7 +67,7 @@ export function AssignSendersDrawer({ open, onClose, onConfirm, existingSenderId
                                 cursor: 'pointer',
                                 textAlign: 'left',
                                 transition: 'border-color 120ms, background-color 120ms',
-                                fontFamily: 'Commissioner, sans-serif',
+                                fontFamily: '"Google Sans Flex", sans-serif',
                             }}
                             onMouseEnter={(e) => {
                                 if (!selected) e.currentTarget.style.backgroundColor = '#fbfaff'
@@ -112,7 +112,7 @@ export function AssignSendersDrawer({ open, onClose, onConfirm, existingSenderId
                     )
                 })}
                 {availableSenders.length === 0 && (
-                    <p style={{ fontSize: 14, color: '#7e7c8b', textAlign: 'center', padding: '16px 0', fontFamily: 'Commissioner, sans-serif' }}>
+                    <p style={{ fontSize: 14, color: '#7e7c8b', textAlign: 'center', padding: '16px 0', fontFamily: '"Google Sans Flex", sans-serif' }}>
                         All senders have already been assigned.
                     </p>
                 )}

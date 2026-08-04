@@ -12,7 +12,7 @@ const meta: Meta = {
     title: 'Design System/Dashboard',
     parameters: { layout: 'padded' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', background: '#fbfaff', padding: 24, minHeight: '100vh' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', background: '#fbfaff', padding: 24, minHeight: '100vh' }}>
             <Story />
         </div>
     )],
@@ -60,7 +60,7 @@ export const DateRangePickerStory: Story = {
         return (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <DateRangePicker value={value} onChange={setValue} />
-                <p style={{ fontSize: 12, color: '#7e7c8b', fontFamily: 'Commissioner, sans-serif' }}>
+                <p style={{ fontSize: 12, color: '#7e7c8b', fontFamily: '"Google Sans Flex", sans-serif' }}>
                     Selected: {value.from.toDateString()} → {value.to.toDateString()} ({value.preset})
                 </p>
             </div>
@@ -127,7 +127,7 @@ export const FullDashboard: Story = {
                 <div style={{ display: 'flex', gap: 12, alignItems: 'stretch' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <div style={{ backgroundColor: '#ffffff', borderRadius: 8, height: 48, width: 242, padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <span style={{ fontSize: 15, color: '#2e2a41', fontFamily: 'Commissioner, sans-serif' }}>All campaigns</span>
+                            <span style={{ fontSize: 15, color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif' }}>All campaigns</span>
                         </div>
                         <DateRangePicker value={dateRange} onChange={setDateRange} />
                     </div>
@@ -157,7 +157,7 @@ export const FullDashboard: Story = {
     },
     parameters: { layout: 'fullscreen' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', background: '#fbfaff', padding: 40, minHeight: '100vh' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', background: '#fbfaff', padding: 40, minHeight: '100vh' }}>
             <Story />
         </div>
     )],
@@ -181,7 +181,7 @@ export const FullDashboardEmpty: Story = {
     ),
     parameters: { layout: 'fullscreen' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', background: '#fbfaff', padding: 40, minHeight: '100vh' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', background: '#fbfaff', padding: 40, minHeight: '100vh' }}>
             <Story />
         </div>
     )],

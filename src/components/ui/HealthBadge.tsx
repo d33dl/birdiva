@@ -5,7 +5,7 @@
 //   restricted  → #ff6f9a  (--color-icon-error   / pink-red)
 //   banned      → #2e2a41  (--color-dark, white text)
 //
-// Figma: h-20, p-4, rounded-4, 11px Commissioner Regular, text #2e2a41 (except banned)
+// Figma: h-20, p-4, rounded-4, 11px Google Sans Flex Regular, text #2e2a41 (except banned)
 
 import type { HealthStatus } from '@/types/dashboard'
 
@@ -37,7 +37,7 @@ export function HealthBadge({ status, className = '' }: HealthBadgeProps) {
                 color,
                 fontSize: 'var(--text-caption-sm-size)',
                 lineHeight: 'normal',
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
                 whiteSpace: 'nowrap',
             }}
         >

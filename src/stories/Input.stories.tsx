@@ -8,7 +8,7 @@ const meta: Meta<typeof Input> = {
     parameters: { layout: 'padded' },
     decorators: [
         (Story) => (
-            <div style={{ fontFamily: 'Commissioner, sans-serif', maxWidth: 400 }}>
+            <div style={{ fontFamily: '"Google Sans Flex", sans-serif', maxWidth: 400 }}>
                 <Story />
             </div>
         ),
@@ -75,7 +75,7 @@ export const WithIcons: Story = {
 
 export const AllStates: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }} className="flex flex-col gap-6 max-w-sm">
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }} className="flex flex-col gap-6 max-w-sm">
             <Input label="Default" placeholder="Enter value" state="default" />
             <Input label="Error" placeholder="Enter value" state="error" defaultValue="bad input" hint="This field is required." />
             <Input label="Success" placeholder="Enter value" state="success" defaultValue="correct@email.com" hint="Looks good!" />

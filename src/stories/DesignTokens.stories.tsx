@@ -41,7 +41,7 @@ function ColorGroup({ title, colors }: { title: string; colors: Record<string, s
 
 export const Colors: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }}>
             <h2 className="text-[20px] font-medium text-[var(--color-text-primary)] mb-8">Colors</h2>
             <ColorGroup title="Brand" colors={{ brand: tokens.colors.brand, brandLight: tokens.colors.brandLight, white: tokens.colors.white, dark: tokens.colors.dark }} />
             <ColorGroup title="Background" colors={tokens.colors.bg} />
@@ -57,7 +57,7 @@ export const Colors: Story = {
 
 export const Spacing: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }}>
             <h2 className="text-[20px] font-medium text-[var(--color-text-primary)] mb-8">Spacing</h2>
             <div className="flex flex-col gap-4">
                 {Object.entries(tokens.spacing).map(([name, value]) => (
@@ -99,7 +99,7 @@ const groups = ['Headings', 'Body', 'Button', 'Captions'] as const
 
 export const Typography: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', maxWidth: 860 }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', maxWidth: 860 }}>
             <h2 className="text-[20px] font-medium text-[var(--color-text-primary)] mb-8">Typography</h2>
             {groups.map(group => (
                 <div key={group} className="mb-10">
@@ -140,7 +140,7 @@ const iconGroups: Record<string, string[]> = {
 
 export const Icons: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }}>
             <h2 className="text-[20px] font-medium text-[var(--color-text-primary)] mb-2">Icons</h2>
             <p className="text-[13px] text-[var(--color-text-placeholder)] mb-8">
                 Google Material Symbols Rounded — hover for name
@@ -174,7 +174,7 @@ export const Icons: Story = {
 
 export const Shadows: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }}>
             <h2 className="text-[20px] font-medium text-[var(--color-text-primary)] mb-8">Shadows / Elevation</h2>
             <div className="flex gap-12">
                 {Object.entries(tokens.shadows).map(([name, value]) => (

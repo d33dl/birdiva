@@ -59,7 +59,7 @@ export function SmallNode({ id, data }: NodeProps) {
 
         setNodes((nodes) => [
             ...nodes,
-            { id: newId, type: opt.type, position: { x: pos.x, y: pos.y + 120 }, data: newNodeData },
+            { id: newId, type: opt.type, position: { x: pos.x, y: pos.y + 134 }, data: newNodeData },
         ])
         setEdges((edges) => [
             ...edges,
@@ -79,7 +79,7 @@ export function SmallNode({ id, data }: NodeProps) {
             flexDirection: 'column',
             alignItems: 'center',
             gap: 8,
-            fontFamily: 'Commissioner, sans-serif',
+            fontFamily: '"Google Sans Flex", sans-serif',
         }}>
             {/* Node pill */}
             <div
@@ -135,7 +135,7 @@ export function SmallNode({ id, data }: NodeProps) {
                 <div style={{ position: 'relative' }}>
                     <button
                         type="button"
-                        onClick={() => setPickerOpen((v) => !v)}
+                        onClick={(e) => { e.stopPropagation(); setPickerOpen((v) => !v) }}
                         style={{
                             width: 28,
                             height: 28,

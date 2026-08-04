@@ -81,7 +81,7 @@ export function SenderTable({ totalStats, senders, className = '' }: SenderTable
             <button
                 type="button"
                 onClick={() => handleSort(col)}
-                style={{ ...COL_BASE, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Commissioner, sans-serif' }}
+                style={{ ...COL_BASE, background: 'none', border: 'none', cursor: 'pointer', fontFamily: '"Google Sans Flex", sans-serif' }}
             >
                 <span style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41', whiteSpace: 'nowrap' }}>
                     {label}
@@ -94,7 +94,7 @@ export function SenderTable({ totalStats, senders, className = '' }: SenderTable
     return (
         <div
             className={className}
-            style={{ backgroundColor: '#ffffff', borderRadius: 8, overflow: 'hidden', width: '100%', fontFamily: 'Commissioner, sans-serif' }}
+            style={{ backgroundColor: '#ffffff', borderRadius: 8, overflow: 'hidden', width: '100%', fontFamily: '"Google Sans Flex", sans-serif' }}
         >
             {/* ── Header ── */}
             <div style={{ display: 'flex', height: ROW_H, alignItems: 'center', borderBottom: BORDER, backgroundColor: '#ffffff', position: 'sticky', top: 0 }}>

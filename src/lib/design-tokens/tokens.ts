@@ -69,21 +69,21 @@ export const rawFigmaTokens: Record<string, string> = {
     'elevation/colored': 'Effect(type: DROP_SHADOW, color: #2E1E7E1F, offset: (0, 16), radius: 28, spread: 0)',
 
     // Typography — node 1417:538
-    'headings/h1': 'Font(family: "Commissioner", style: Medium, size: 38, weight: 500, lineHeight: 100, letterSpacing: 0)',
-    'headings/h2': 'Font(family: "Commissioner", style: Medium, size: 32, weight: 500, lineHeight: 40, letterSpacing: 0)',
-    'headings/h3': 'Font(family: "Commissioner", style: Medium, size: 26, weight: 500, lineHeight: 32, letterSpacing: 0)',
-    'headings/h4': 'Font(family: "Commissioner", style: Bold, size: 22, weight: 700, lineHeight: 30, letterSpacing: 0)',
-    'headings/h5': 'Font(family: "Commissioner", style: Bold, size: 18, weight: 700, lineHeight: 100, letterSpacing: 0)',
-    'body/headline': 'Font(family: "Commissioner", style: Regular, size: 18, weight: 400, lineHeight: 26, letterSpacing: 0)',
-    'body/default': 'Font(family: "Commissioner", style: Regular, size: 15, weight: 400, lineHeight: 22, letterSpacing: 0)',
-    'body/selected': 'Font(family: "Commissioner", style: Medium, size: 15, weight: 500, lineHeight: 22, letterSpacing: 0)',
-    'body/accent': 'Font(family: "Commissioner", style: Bold, size: 15, weight: 700, lineHeight: 22, letterSpacing: 0)',
-    'body/content': 'Font(family: "Commissioner", style: Regular, size: 14, weight: 400, lineHeight: 20, letterSpacing: 0)',
-    'button/md': 'Font(family: "Commissioner", style: Medium, size: 15, weight: 500, lineHeight: 20, letterSpacing: 0)',
-    'button/sm': 'Font(family: "Commissioner", style: Medium, size: 14, weight: 500, lineHeight: 19, letterSpacing: 0)',
-    'captions/lg': 'Font(family: "Commissioner", style: Regular, size: 13, weight: 400, lineHeight: 20, letterSpacing: 0)',
-    'captions/md': 'Font(family: "Commissioner", style: Regular, size: 12, weight: 400, lineHeight: 16, letterSpacing: 0)',
-    'captions/sm': 'Font(family: "Commissioner", style: Regular, size: 11, weight: 400, lineHeight: 100, letterSpacing: 0)',
+    'headings/h1': 'Font(family: "Google Sans Flex", style: Medium, size: 38, weight: 500, lineHeight: 100, letterSpacing: 0)',
+    'headings/h2': 'Font(family: "Google Sans Flex", style: Medium, size: 32, weight: 500, lineHeight: 40, letterSpacing: 0)',
+    'headings/h3': 'Font(family: "Google Sans Flex", style: Medium, size: 26, weight: 500, lineHeight: 32, letterSpacing: 0)',
+    'headings/h4': 'Font(family: "Google Sans Flex", style: Bold, size: 22, weight: 700, lineHeight: 30, letterSpacing: 0)',
+    'headings/h5': 'Font(family: "Google Sans Flex", style: Bold, size: 18, weight: 700, lineHeight: 100, letterSpacing: 0)',
+    'body/headline': 'Font(family: "Google Sans Flex", style: Regular, size: 18, weight: 400, lineHeight: 26, letterSpacing: 0)',
+    'body/default': 'Font(family: "Google Sans Flex", style: Regular, size: 15, weight: 400, lineHeight: 22, letterSpacing: 0)',
+    'body/selected': 'Font(family: "Google Sans Flex", style: Medium, size: 15, weight: 500, lineHeight: 22, letterSpacing: 0)',
+    'body/accent': 'Font(family: "Google Sans Flex", style: Bold, size: 15, weight: 700, lineHeight: 22, letterSpacing: 0)',
+    'body/content': 'Font(family: "Google Sans Flex", style: Regular, size: 14, weight: 400, lineHeight: 20, letterSpacing: 0)',
+    'button/md': 'Font(family: "Google Sans Flex", style: Medium, size: 15, weight: 500, lineHeight: 20, letterSpacing: 0)',
+    'button/sm': 'Font(family: "Google Sans Flex", style: Medium, size: 14, weight: 500, lineHeight: 19, letterSpacing: 0)',
+    'captions/lg': 'Font(family: "Google Sans Flex", style: Regular, size: 13, weight: 400, lineHeight: 20, letterSpacing: 0)',
+    'captions/md': 'Font(family: "Google Sans Flex", style: Regular, size: 12, weight: 400, lineHeight: 16, letterSpacing: 0)',
+    'captions/sm': 'Font(family: "Google Sans Flex", style: Regular, size: 11, weight: 400, lineHeight: 100, letterSpacing: 0)',
 }
 
 // ─── Structured Tokens ─────────────────────────────────────────────────────────
@@ -158,7 +158,7 @@ export const tokens = {
     },
 
     typography: {
-        fontFamily: '"Commissioner", sans-serif',
+        fontFamily: '"Google Sans Flex", sans-serif',
         headings: {
             h1: { size: '38px', weight: '500', lineHeight: '1' },
             h2: { size: '32px', weight: '500', lineHeight: '40px' },

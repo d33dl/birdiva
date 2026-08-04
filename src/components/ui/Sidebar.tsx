@@ -1,101 +1,75 @@
-import { useState } from 'react'
-import { Avatar } from './Avatar'
+'use client'
+
+import { useState, useRef, useEffect } from 'react'
 import { Icon } from './Icon'
-import { FolderNavItem } from './FolderNavItem'
 import { LowerMenu, type AccountType } from './LowerMenu'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export interface NavFolder {
-    id: string
+type CompanyId = 'birdiva' | 'vispera'
+
+interface CompanyDef {
+    id: CompanyId
     label: string
-    icon?: string
-    children?: NavItem[]
+    avatarBg: string
+    avatarLetter: string
 }
 
-export interface NavItem {
-    id: string
-    label: string
-    icon?: string
-    isFile?: boolean
-    children?: NavItem[]
-}
-
-export interface AutomationNavItem {
-    id: string
-    label: string
-    icon: string // Material Symbol name or 'linkedin'
-}
-
-// ─── Defaults ─────────────────────────────────────────────────────────────────
-
-const DEFAULT_FOLDERS: NavFolder[] = [
-    {
-        id: 'company',
-        label: 'Company folder',
-        icon: 'work',
-        children: [
-            {
-                id: 'target',
-                label: 'Target',
-                icon: 'my_location',
-                children: [
-                    { id: 'industries', label: 'Industries', isFile: true },
-                    { id: 'icp', label: 'ICP', isFile: true },
-                    { id: 'value-props', label: 'Value Props', isFile: true },
-                    { id: 'company-size', label: 'Company Size', isFile: true },
-                    { id: 'location', label: 'Location', isFile: true },
-                ],
-            },
-            { id: 'messaging', label: 'Messaging Sequences', icon: 'mail' },
-            { id: 'companies', label: 'Companies & Signals', icon: 'work' },
-            { id: 'leads', label: 'Leads', icon: 'group' },
-        ],
-    },
+const COMPANIES: CompanyDef[] = [
+    { id: 'birdiva', label: 'Birdiva', avatarBg: '#7b61ff', avatarLetter: 'B' },
+    { id: 'vispera', label: 'Vispera', avatarBg: '#000000', avatarLetter: 'V' },
 ]
 
-const DEFAULT_AUTOMATION_NAV: AutomationNavItem[] = [
-    { id: 'dashboard',       label: 'Dashboard',       icon: 'dashboard' },
-    { id: 'inbox',           label: 'Inbox',            icon: 'mail' },
-    { id: 'contacts',        label: 'Contact list',     icon: 'person_add' },
-    { id: 'automation',      label: 'Automation',       icon: 'auto_mode' },
-    { id: 'connect-senders', label: 'Connect senders',  icon: 'linkedin' },
-]
-
-// ─── Props ────────────────────────────────────────────────────────────────────
-
-interface SidebarProps {
-    variant?: 'default' | 'automation'
-    // default variant
-    model?: string
-    folders?: NavFolder[]
-    // automation variant
-    campaignName?: string
-    navItems?: AutomationNavItem[]
-    // shared
-    accountType?: AccountType
-    userName?: string
+export interface SidebarProps {
     activeId?: string
     onSelect?: (id: string) => void
     onLogout?: () => void
     onUpgrade?: () => void
+    accountType?: AccountType
+    userName?: string
     className?: string
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Menu definitions ─────────────────────────────────────────────────────────
 
-// Figma node 1426:1076 — favicon: 24×24 purple rounded square used in collapsed state
-function BirdivaFavicon() {
-    return (
-        <div style={{ width: 24, height: 24, backgroundColor: '#7b61ff', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <span style={{ color: '#ffffff', fontSize: 9, fontWeight: 700, fontFamily: 'Commissioner, sans-serif' }}>bd</span>
-        </div>
-    )
+interface NavItem {
+    id: string
+    label: string
+    icon?: string
+    children?: { id: string; label: string }[]
 }
 
-function LinkedInIcon({ size = 20 }: { size?: number }) {
+const GTM_ITEMS: NavItem[] = [
+    { id: 'product-overview', label: 'Product overview', icon: 'work' },
+    {
+        id: 'target-settings',
+        label: 'Target settings',
+        icon: 'gps_fixed',
+        children: [
+            { id: 'industries', label: 'Industries' },
+        ],
+    },
+    { id: 'buying-signals',    label: 'Buying signals',    icon: 'cell_tower' },
+    { id: 'outreach-cadences', label: 'Outreach cadences', icon: 'mail' },
+]
+
+const ADMIN_ITEMS: NavItem[] = [
+    { id: 'target-accounts', label: 'Account book', icon: 'assignment_ind' },
+]
+
+const AUTOMATION_ITEMS: NavItem[] = [
+    { id: 'dashboard',       label: 'Outreach dashboard', icon: 'dashboard' },
+    { id: 'inbox',           label: 'Inbox',              icon: 'mail' },
+    { id: 'contacts',        label: 'Contact list',       icon: 'person_add' },
+    { id: 'automation',      label: 'Campaigns',          icon: 'auto_mode' },
+    { id: 'connect-senders', label: 'Connect senders',    icon: 'linkedin' },
+]
+
+// ─── Small helpers ─────────────────────────────────────────────────────────────
+
+function LinkedInIcon() {
     return (
-        <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+        <svg width={20} height={20} viewBox="0 0 20 20" fill="none" aria-hidden>
             <rect width="20" height="20" rx="3" fill="#2e2a41" />
             <rect x="4" y="8" width="2.5" height="8" rx="0.5" fill="white" />
             <circle cx="5.25" cy="5.5" r="1.5" fill="white" />
@@ -104,243 +78,343 @@ function LinkedInIcon({ size = 20 }: { size?: number }) {
     )
 }
 
-function AutomationNavIcon({ icon, size = 20 }: { icon: string; size?: number }) {
-    if (icon === 'linkedin') return <LinkedInIcon size={size} />
-    return <Icon name={icon} size={size} filled className="text-[#2e2a41]" />
+// ─── Menu item sub-components ──────────────────────────────────────────────────
+
+function MainItem({
+    item,
+    active,
+    expanded,
+    onToggle,
+    onSelect,
+}: {
+    item: NavItem
+    active: boolean
+    expanded?: boolean
+    onToggle?: () => void
+    onSelect: () => void
+}) {
+    const hasChildren = (item.children?.length ?? 0) > 0
+
+    return (
+        <div
+            role="button"
+            tabIndex={0}
+            onClick={onSelect}
+            onKeyDown={e => e.key === 'Enter' && onSelect()}
+            style={{
+                height: 36,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingLeft: 12,
+                paddingRight: hasChildren ? 0 : 12,
+                paddingTop: 12,
+                paddingBottom: 12,
+                borderRadius: 8,
+                backgroundColor: active ? '#f4f2ff' : '#ffffff',
+                cursor: 'pointer',
+                transition: 'background-color 120ms',
+                boxSizing: 'border-box',
+                width: '100%',
+            }}
+            onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = '#f4f2ff' }}
+            onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = '#ffffff' }}
+        >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                <span style={{ width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    {item.icon === 'linkedin' ? <LinkedInIcon /> : <Icon name={item.icon!} size={20} />}
+                </span>
+                <span style={{
+                    fontSize: 13,
+                    lineHeight: '20px',
+                    fontFamily: '"Google Sans Flex", sans-serif',
+                    color: '#2e2a41',
+                    whiteSpace: 'nowrap',
+                }}>
+                    {item.label}
+                </span>
+            </div>
+
+            {hasChildren && (
+                <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); onToggle?.() }}
+                    style={{
+                        width: 36,
+                        height: 36,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: 8,
+                        color: '#2e2a41',
+                        transform: expanded ? 'rotate(180deg)' : 'none',
+                        transition: 'transform 150ms',
+                    }}
+                    aria-label={expanded ? 'Collapse' : 'Expand'}
+                >
+                    <Icon name="expand_more" size={20} />
+                </button>
+            )}
+        </div>
+    )
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
-export function Sidebar({
-    variant = 'default',
-    model = 'SMB Strategist',
-    folders = DEFAULT_FOLDERS,
-    campaignName = 'Company Name',
-    navItems = DEFAULT_AUTOMATION_NAV,
-    accountType = 'free',
-    userName = 'Fura',
-    activeId,
+function SubItem({
+    label,
+    active,
     onSelect,
-    onLogout,
-    onUpgrade,
-    className = '',
-}: SidebarProps) {
+}: {
+    label: string
+    active: boolean
+    onSelect: () => void
+}) {
+    return (
+        <div
+            role="button"
+            tabIndex={0}
+            onClick={onSelect}
+            onKeyDown={e => e.key === 'Enter' && onSelect()}
+            style={{
+                height: 36,
+                display: 'flex',
+                alignItems: 'center',
+                paddingLeft: 36,
+                paddingRight: 12,
+                paddingTop: 12,
+                paddingBottom: 12,
+                borderRadius: 8,
+                backgroundColor: active ? '#f4f2ff' : '#ffffff',
+                cursor: 'pointer',
+                transition: 'background-color 120ms',
+                boxSizing: 'border-box',
+                width: '100%',
+            }}
+            onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = '#f4f2ff' }}
+            onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = '#ffffff' }}
+        >
+            <span style={{
+                fontSize: 12,
+                lineHeight: '16px',
+                fontFamily: '"Google Sans Flex", sans-serif',
+                color: '#2e2a41',
+                whiteSpace: 'nowrap',
+            }}>
+                {label}
+            </span>
+        </div>
+    )
+}
+
+function MenuSection({ items, activeId, onSelect }: {
+    items: NavItem[]
+    activeId?: string
+    onSelect: (id: string) => void
+}) {
     const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-    const [isCollapsed, setIsCollapsed] = useState(false)
 
     function toggle(id: string) {
         setExpanded(s => ({ ...s, [id]: !s[id] }))
     }
 
-    function renderFolderItems(items: NavItem[], depth = 1) {
-        return items.map(item => {
-            const isExpanded = expanded[item.id]
-            const hasChildren = (item.children?.length ?? 0) > 0
-            return (
-                <div key={item.id}>
-                    <FolderNavItem
-                        label={item.label}
-                        icon={item.icon ?? 'folder'}
-                        active={activeId === item.id}
-                        collapsed={!isExpanded}
-                        isFile={item.isFile}
-                        depth={depth}
-                        iconOnly={isCollapsed}
-                        onClick={() => {
-                            if (hasChildren) toggle(item.id)
-                            onSelect?.(item.id)
-                        }}
-                    />
-                    {!isCollapsed && isExpanded && item.children && renderFolderItems(item.children, depth + 1)}
-                </div>
-            )
-        })
-    }
+    return (
+        <div style={{
+            backgroundColor: '#ffffff',
+            borderRadius: 8,
+            padding: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+            width: '100%',
+        }}>
+            {items.map(item => {
+                const isExpanded = expanded[item.id]
+                const hasChildren = (item.children?.length ?? 0) > 0
+                return (
+                    <div key={item.id}>
+                        <MainItem
+                            item={item}
+                            active={activeId === item.id}
+                            expanded={isExpanded}
+                            onToggle={hasChildren ? () => toggle(item.id) : undefined}
+                            onSelect={() => {
+                                if (hasChildren) toggle(item.id)
+                                onSelect(item.id)
+                            }}
+                        />
+                        {isExpanded && item.children?.map(child => (
+                            <SubItem
+                                key={child.id}
+                                label={child.label}
+                                active={activeId === child.id}
+                                onSelect={() => onSelect(child.id)}
+                            />
+                        ))}
+                    </div>
+                )
+            })}
+        </div>
+    )
+}
 
-    // ─── Shared layout values ───────────────────────────────────────────────
-    // Figma: expanded w-266 px-20 | collapsed w-80 px-12 | py-32 both variants
-    const px = isCollapsed ? 12 : 20
+// ─── Main component ────────────────────────────────────────────────────────────
+
+export function Sidebar({
+    activeId,
+    onSelect,
+    onLogout,
+    onUpgrade,
+    accountType = 'free',
+    userName = 'Fura',
+    className = '',
+}: SidebarProps) {
+    const [company, setCompany] = useState<CompanyId>('birdiva')
+    const [dropdownOpen, setDropdownOpen] = useState(false)
+    const dropdownRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (!dropdownOpen) return
+        function handle(e: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setDropdownOpen(false)
+        }
+        document.addEventListener('mousedown', handle)
+        return () => document.removeEventListener('mousedown', handle)
+    }, [dropdownOpen])
+
+    const current = COMPANIES.find(c => c.id === company)!
+    const topItems = company === 'birdiva' ? ADMIN_ITEMS : GTM_ITEMS
+
+    function handleSelect(id: string) {
+        onSelect?.(id)
+    }
 
     return (
         <div
-            className={['flex flex-col items-center justify-between h-full overflow-hidden transition-[width] duration-200', className].join(' ')}
+            className={className}
             style={{
-                width: isCollapsed ? 80 : 266,
+                width: 282,
+                flexShrink: 0,
+                height: '100%',
                 backgroundColor: '#fbfaff',
-                fontFamily: 'Commissioner, sans-serif',
-                paddingLeft: px,
-                paddingRight: 'var(--spacing-m)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingLeft: 20,
+                paddingRight: 20,
                 paddingTop: 32,
                 paddingBottom: 32,
+                boxSizing: 'border-box',
+                fontFamily: '"Google Sans Flex", sans-serif',
+                overflowY: 'auto',
             }}
         >
-            {/* ── Upper menu ── */}
-            <div className="flex flex-col gap-[20px] items-center w-full">
+            {/* ── Upper section ── */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center', width: '100%' }}>
 
-                {/* Logo row */}
-                <div className="flex items-center justify-between w-full" style={{ height: 24 }}>
-                    {isCollapsed
-                        ? <BirdivaFavicon />
-                        : <img src="/logo.svg" alt="birdiva" style={{ width: 86, height: 20 }} />
-                    }
-                    <button
-                        type="button"
-                        onClick={() => setIsCollapsed(v => !v)}
-                        className="flex items-center justify-center rounded-[6px] hover:bg-[#f4f2ff] transition-colors"
-                        style={{ width: 24, height: 24, color: '#2e2a41' }}
-                        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                    >
-                        <Icon name={isCollapsed ? 'chevron_right' : 'chevron_left'} size={20} />
-                    </button>
+                {/* Logo */}
+                <div style={{ height: 24, width: '100%', display: 'flex', alignItems: 'center' }}>
+                    <img src="/logo.svg" alt="birdiva" style={{ width: 86, height: 20 }} />
                 </div>
 
-                {/* ── Model / Campaign selector ── */}
-                {variant === 'default' ? (
+                {/* Company selector */}
+                <div ref={dropdownRef} style={{ position: 'relative', width: '100%' }}>
                     <button
                         type="button"
-                        title={isCollapsed ? `Model: ${model}` : undefined}
-                        className="flex items-center rounded-[8px] hover:bg-[#f4f2ff] transition-colors shrink-0"
+                        onClick={() => setDropdownOpen(v => !v)}
                         style={{
-                            backgroundColor: '#ffffff',
                             width: '100%',
-                            paddingLeft: isCollapsed ? 0 : 16,
-                            paddingRight: isCollapsed ? 0 : 16,
-                            paddingTop: 12,
-                            paddingBottom: 12,
-                            justifyContent: isCollapsed ? 'center' : 'space-between',
-                            gap: isCollapsed ? 0 : 8,
+                            backgroundColor: '#ffffff',
+                            borderRadius: 8,
+                            padding: '12px 16px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            border: 'none',
+                            cursor: 'pointer',
+                            gap: 8,
                         }}
                     >
-                        <div className="flex items-center gap-[8px]">
-                            <Avatar type="birdiva" size="sm" className="shrink-0" />
-                            {!isCollapsed && (
-                                <div className="flex flex-col items-start">
-                                    <span style={{ color: '#7e7c8b', fontSize: 'var(--text-caption-sm-size)', lineHeight: 'normal' }}>
-                                        Model:
-                                    </span>
-                                    <span className="whitespace-nowrap" style={{ color: '#2e2a41', fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)' }}>
-                                        {model}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-                        {!isCollapsed && <Icon name="arrow_drop_down" size={24} className="text-[#7e7c8b] shrink-0" />}
-                    </button>
-                ) : (
-                    <button
-                        type="button"
-                        title={isCollapsed ? `Birdiva Automation — ${campaignName}` : undefined}
-                        className="flex items-center rounded-[8px] hover:bg-[#f4f2ff] transition-colors shrink-0"
-                        style={{
-                            backgroundColor: '#ffffff',
-                            width: '100%',
-                            paddingLeft: isCollapsed ? 0 : 16,
-                            paddingRight: isCollapsed ? 0 : 16,
-                            paddingTop: 12,
-                            paddingBottom: 12,
-                            justifyContent: isCollapsed ? 'center' : 'space-between',
-                            gap: isCollapsed ? 0 : 8,
-                        }}
-                    >
-                        <div className="flex items-center gap-[8px]">
-                            {/* Dark bolt avatar — Figma: bg-#2e2a41 circle 32×32 */}
-                            <div style={{ width: 32, height: 32, backgroundColor: '#2e2a41', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                <Icon name="bolt" size={24} className="text-white" />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <div style={{
+                                width: 32,
+                                height: 32,
+                                borderRadius: 6,
+                                backgroundColor: current.avatarBg,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                            }}>
+                                <span style={{ fontSize: 16, fontWeight: 700, color: '#ffffff', fontFamily: '"Google Sans Flex", sans-serif', lineHeight: 1 }}>{current.avatarLetter}</span>
                             </div>
-                            {!isCollapsed && (
-                                <div className="flex flex-col items-start">
-                                    <span style={{ color: '#7e7c8b', fontSize: 'var(--text-caption-sm-size)', lineHeight: 'normal', whiteSpace: 'nowrap' }}>
-                                        Birdiva Automation
-                                    </span>
-                                    <span className="whitespace-nowrap" style={{ color: '#2e2a41', fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)' }}>
-                                        {campaignName}
-                                    </span>
-                                </div>
-                            )}
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                <span style={{ fontSize: 11, lineHeight: 'normal', color: '#7e7c8b', fontFamily: '"Google Sans Flex", sans-serif' }}>
+                                    {company === 'birdiva' ? 'Admin' : 'Company'}
+                                </span>
+                                <span style={{ fontSize: 15, lineHeight: '22px', color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif', whiteSpace: 'nowrap' }}>
+                                    {current.label}
+                                </span>
+                            </div>
                         </div>
-                        {!isCollapsed && <Icon name="arrow_drop_down" size={24} className="text-[#7e7c8b] shrink-0" />}
+                        <Icon name="arrow_drop_down" size={24} />
                     </button>
-                )}
 
-                {/* ── Nav items ── */}
-                {variant === 'default' ? (
-                    <div
-                        className="flex flex-col w-full"
-                        style={{ backgroundColor: '#ffffff', borderRadius: 8, padding: 8 }}
-                    >
-                        {folders.map(folder => {
-                            const isExpanded = expanded[folder.id]
-                            return (
-                                <div key={folder.id}>
-                                    <FolderNavItem
-                                        label={folder.label}
-                                        icon={folder.icon ?? 'work'}
-                                        active={activeId === folder.id}
-                                        collapsed={!isExpanded}
-                                        depth={0}
-                                        iconOnly={isCollapsed}
-                                        onClick={() => {
-                                            if (!isCollapsed) toggle(folder.id)
-                                            onSelect?.(folder.id)
-                                        }}
-                                    />
-                                    {!isCollapsed && isExpanded && folder.children && renderFolderItems(folder.children, 1)}
-                                </div>
-                            )
-                        })}
-                    </div>
-                ) : (
-                    <div
-                        className="flex flex-col w-full"
-                        style={{ backgroundColor: '#ffffff', borderRadius: 8, padding: 8, gap: 4 }}
-                    >
-                        {navItems.map(item => {
-                            const isActive = activeId === item.id
-                            return (
+                    {dropdownOpen && (
+                        <div style={{
+                            position: 'absolute', left: 0, right: 0, top: 'calc(100% + 4px)',
+                            backgroundColor: '#ffffff', border: '1px solid #e9e5ff',
+                            borderRadius: 8, boxShadow: '0 4px 16px rgba(46,42,65,0.12)',
+                            padding: 4, zIndex: 100,
+                        }}>
+                            {COMPANIES.map(c => (
                                 <button
-                                    key={item.id}
+                                    key={c.id}
                                     type="button"
-                                    onClick={() => onSelect?.(item.id)}
-                                    title={isCollapsed ? item.label : undefined}
-                                    className={['flex items-center rounded-[8px] transition-colors shrink-0 w-full', isActive ? 'bg-[#f4f2ff]' : 'bg-white hover:bg-[#f4f2ff]'].join(' ')}
+                                    onClick={() => { setCompany(c.id); setDropdownOpen(false) }}
                                     style={{
-                                        height: 36,
-                                        paddingTop: 12,
-                                        paddingBottom: 12,
-                                        paddingLeft: 12,
-                                        paddingRight: isCollapsed ? 12 : 16,
-                                        justifyContent: isCollapsed ? 'center' : 'flex-start',
-                                        gap: isCollapsed ? 0 : 4,
+                                        width: '100%',
+                                        display: 'flex', alignItems: 'center', gap: 8,
+                                        padding: '8px 12px', borderRadius: 6,
+                                        background: c.id === company ? '#f4f2ff' : 'none',
+                                        border: 'none', cursor: 'pointer',
+                                        fontFamily: '"Google Sans Flex", sans-serif',
+                                        transition: 'background-color 120ms',
                                     }}
+                                    onMouseEnter={e => { if (c.id !== company) e.currentTarget.style.backgroundColor = '#f4f2ff' }}
+                                    onMouseLeave={e => { if (c.id !== company) e.currentTarget.style.backgroundColor = 'transparent' }}
                                 >
-                                    <span style={{ width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                        <AutomationNavIcon icon={item.icon} size={20} />
-                                    </span>
-                                    {!isCollapsed && (
-                                        <span style={{
-                                            fontSize: 'var(--text-caption-lg-size)',
-                                            lineHeight: 'var(--text-caption-lg-lh)',
-                                            fontWeight: 'var(--text-caption-lg-weight)',
-                                            color: '#2e2a41',
-                                            whiteSpace: 'nowrap',
-                                        }}>
-                                            {item.label}
-                                        </span>
-                                    )}
+                                    <div style={{
+                                        width: 24, height: 24, borderRadius: 4,
+                                        backgroundColor: c.avatarBg,
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                                    }}>
+                                        <span style={{ fontSize: 12, fontWeight: 700, color: '#ffffff', lineHeight: 1 }}>{c.avatarLetter}</span>
+                                    </div>
+                                    <span style={{ fontSize: 13, color: '#2e2a41' }}>{c.label}</span>
+                                    {c.id === company && <span style={{ marginLeft: 'auto', color: '#7b61ff', display: 'flex' }}><Icon name="check" size={16} /></span>}
                                 </button>
-                            )
-                        })}
-                    </div>
-                )}
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                {/* Top nav (admin or GTM) */}
+                <MenuSection items={topItems} activeId={activeId} onSelect={handleSelect} />
+
+                {/* Automation menu */}
+                <MenuSection items={AUTOMATION_ITEMS} activeId={activeId} onSelect={handleSelect} />
             </div>
 
-            {/* ── Lower menu — shared across both variants ── */}
+            {/* ── Lower menu ── */}
             <LowerMenu
                 accountType={accountType}
                 userName={userName}
                 onLogout={onLogout}
                 onUpgrade={onUpgrade}
-                collapsed={isCollapsed}
             />
         </div>
     )

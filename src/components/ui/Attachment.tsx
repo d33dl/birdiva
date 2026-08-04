@@ -6,7 +6,7 @@ import { Icon } from './Icon'
 // Default+focus: bg-#f4f2ff border-4 border-rgba(123,97,255,0.5) px-12
 // Hover-Pressed: bg-#c7bfe9 px-12
 // Disabled:      bg-#f4f2ff opacity-50 pl-12 pr-8
-// Label: Commissioner Regular 13px/20px #2e2a41
+// Label: Google Sans Flex Regular 13px/20px #2e2a41
 // Trailing icon: delete_forever 20px
 
 export type AttachmentState = 'default' | 'hover' | 'disabled'
@@ -35,7 +35,7 @@ export function Attachment({
         paddingTop: 4,
         paddingBottom: 4,
         borderRadius: 24,
-        fontFamily: 'Commissioner, sans-serif',
+        fontFamily: '"Google Sans Flex", sans-serif',
         backgroundColor: state === 'hover' ? '#c7bfe9' : '#f4f2ff',
         paddingLeft: 12,
         paddingRight: state === 'disabled' ? 8 : 12,

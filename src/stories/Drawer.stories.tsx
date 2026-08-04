@@ -8,7 +8,7 @@ const meta: Meta = {
     title: 'Design System/Drawer',
     parameters: { layout: 'fullscreen' },
     decorators: [(Story) => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif', minHeight: '100vh', background: '#fbfaff', position: 'relative' }}>
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif', minHeight: '100vh', background: '#fbfaff', position: 'relative' }}>
             <Story />
         </div>
     )],
@@ -56,7 +56,7 @@ export const DrawerCloseButton: Story = {
                 <button
                     type="button"
                     onClick={() => setOpen(true)}
-                    style={{ margin: 24, padding: '8px 16px', background: '#7b61ff', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontFamily: 'Commissioner, sans-serif' }}
+                    style={{ margin: 24, padding: '8px 16px', background: '#7b61ff', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontFamily: '"Google Sans Flex", sans-serif' }}
                 >
                     Re-open
                 </button>
@@ -99,7 +99,7 @@ export const NewCampaignTemplateClick: Story = {
         return (
             <div>
                 {selected && (
-                    <p data-testid="result" style={{ margin: 24, color: '#2e2a41', fontFamily: 'Commissioner, sans-serif' }}>
+                    <p data-testid="result" style={{ margin: 24, color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif' }}>
                         Selected: {selected}
                     </p>
                 )}

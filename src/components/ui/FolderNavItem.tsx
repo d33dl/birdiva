@@ -90,7 +90,7 @@ export function FolderNavItem({
                     className="truncate"
                     style={{
                         color: '#2e2a41',
-                        fontFamily: 'Commissioner, sans-serif',
+                        fontFamily: '"Google Sans Flex", sans-serif',
                         fontSize: isFile ? 'var(--text-caption-md-size)' : 'var(--text-caption-lg-size)',
                         fontWeight: isFile ? 'var(--text-caption-md-weight)' : 'var(--text-caption-lg-weight)',
                         lineHeight: isFile ? 'var(--text-caption-md-lh)' : 'var(--text-caption-lg-lh)',

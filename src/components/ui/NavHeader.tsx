@@ -5,7 +5,7 @@ import { Avatar } from './Avatar'
 // Mob header guest: h-105 w-344 bg-rgba(255,255,255,0.7) backdrop-blur-10 border-#f4f2ff rounded-8 shadow
 // Mob header logged: h-64 w-360 bg-white shadow-[0px_1px_0px_rgba(130,130,130,0.25)]
 // Buttons: min-h-44 px-16 py-12 rounded-8 (desk); min-h-36 px-12 py-8 rounded-8 (mob)
-// Font: Commissioner Medium 15px/20px (desk), 14px/19px (mob)
+// Font: Google Sans Flex Medium 15px/20px (desk), 14px/19px (mob)
 
 interface NavHeaderProps {
     state?: 'guest' | 'logged'
@@ -30,7 +30,7 @@ export function DeskHeader({
                 backdropFilter: 'blur(10px)',
                 border: '1px solid #f4f2ff',
                 borderRadius: 16,
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
             }}
         >
             {/* Logo */}
@@ -145,7 +145,7 @@ export function MobHeader({
                 height: 64,
                 backgroundColor: '#ffffff',
                 boxShadow: '0px 1px 0px 0px rgba(130,130,130,0.25)',
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
             } : {
                 width: 344,
                 height: 105,
@@ -155,7 +155,7 @@ export function MobHeader({
                 borderRadius: 8,
                 boxShadow: '0px 4px 20px 0px rgba(31,19,88,0.08)',
                 overflow: 'hidden',
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
             }}
         >
             {/* Logo — Figma mob: w-77.4 h-18 */}

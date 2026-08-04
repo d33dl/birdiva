@@ -1,5 +1,5 @@
 // ─── Shared table primitives ──────────────────────────────────────────────────
-// Used by SenderTable (dashboard) and CampaignTable (automation).
+// Used by SenderTable (dashboard), CampaignTable (automation), and contacts pages.
 
 export const TABLE_ROW_HEIGHT = 56
 export const TABLE_BORDER = '1px solid #e9e5ff'
@@ -19,6 +19,48 @@ export function TableNum({ value }: { value: number }) {
             whiteSpace: 'nowrap',
         }}>
             {value.toLocaleString()}
+        </span>
+    )
+}
+
+/** Tag pill — used in campaign and contact list tables. */
+export function TableTagPill({ label }: { label: string }) {
+    return (
+        <span style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            height: 20,
+            padding: '0 4px',
+            backgroundColor: '#fbfaff',
+            borderRadius: 4,
+            fontSize: 'var(--text-caption-sm-size)',
+            lineHeight: 'normal',
+            color: '#2e2a41',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+        }}>
+            {label}
+        </span>
+    )
+}
+
+/** Score badge — green tint pill, same visual as TableRateBadge. */
+export function TableScoreBadge({ score }: { score: number }) {
+    return (
+        <span style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: 20,
+            padding: 4,
+            backgroundColor: 'rgba(65,219,182,0.1)',
+            borderRadius: 4,
+            fontSize: 11,
+            lineHeight: 'normal',
+            color: '#2e2a41',
+            flexShrink: 0,
+        }}>
+            {score}
         </span>
     )
 }

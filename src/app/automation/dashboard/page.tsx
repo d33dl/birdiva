@@ -36,7 +36,7 @@ function CampaignSelector({ campaigns, selectedId, onChange }: CampaignSelectorP
     const label = selected?.name ?? 'All campaigns'
 
     return (
-        <div style={{ position: 'relative', display: 'inline-block', fontFamily: 'Commissioner, sans-serif' }}>
+        <div style={{ position: 'relative', display: 'inline-block', fontFamily: '"Google Sans Flex", sans-serif' }}>
             <button
                 type="button"
                 onClick={() => setOpen(o => !o)}
@@ -72,7 +72,7 @@ function CampaignSelector({ campaigns, selectedId, onChange }: CampaignSelectorP
                                 color: '#2e2a41',
                                 fontSize: 'var(--text-caption-lg-size)',
                                 lineHeight: 'var(--text-caption-lg-lh)',
-                                fontFamily: 'Commissioner, sans-serif',
+                                fontFamily: '"Google Sans Flex", sans-serif',
                             }}
                         >
                             {c.name}
@@ -115,7 +115,7 @@ export default function DashboardPage() {
             paddingLeft: 'var(--spacing-m)',
             display: 'flex',
             flexDirection: 'column',
-            fontFamily: 'Commissioner, sans-serif',
+            fontFamily: '"Google Sans Flex", sans-serif',
             minHeight: '100%',
         }}>
             {/* ── Page header ── */}

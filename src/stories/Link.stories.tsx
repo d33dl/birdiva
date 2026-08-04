@@ -5,7 +5,7 @@ const meta: Meta<typeof Link> = {
     title: 'Design System/Link',
     component: Link,
     parameters: { layout: 'centered' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif' }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }}><Story /></div>],
     argTypes: {
         children: { control: 'text' },
         leadingIcon: { control: 'text' },
@@ -26,7 +26,7 @@ export const Disabled: Story = { args: { children: 'Unavailable link', disabled:
 
 export const AllStates: Story = {
     render: () => (
-        <div style={{ fontFamily: 'Commissioner, sans-serif' }} className="flex flex-col gap-1 items-start">
+        <div style={{ fontFamily: '"Google Sans Flex", sans-serif' }} className="flex flex-col gap-1 items-start">
             <Link href="#">Default</Link>
             <Link href="#" leadingIcon="person_add">With leading icon</Link>
             <Link href="#" trailingIcon="open_in_new">With trailing icon</Link>

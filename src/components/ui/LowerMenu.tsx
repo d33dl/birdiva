@@ -7,7 +7,6 @@ interface LowerMenuProps {
     userName?: string
     onLogout?: () => void
     onUpgrade?: () => void
-    collapsed?: boolean
     className?: string
 }
 
@@ -16,39 +15,13 @@ export function LowerMenu({
     userName = 'Fura',
     onLogout,
     onUpgrade,
-    collapsed = false,
     className = '',
 }: LowerMenuProps) {
-    if (collapsed) {
-        return (
-            <div
-                className={['flex flex-col gap-[4px] w-full rounded-[8px] p-[8px]', className].join(' ')}
-                style={{ backgroundColor: '#ffffff', fontFamily: 'Commissioner, sans-serif' }}
-            >
-                <div
-                    className="flex items-center justify-center w-full rounded-[8px]"
-                    style={{ height: 36, paddingLeft: 12, paddingRight: 12, paddingTop: 12, paddingBottom: 12 }}
-                >
-                    <Icon name="person" size={24} className="text-[#2e2a41]" />
-                </div>
-                <button
-                    type="button"
-                    onClick={onLogout}
-                    className="flex items-center justify-center w-full rounded-[8px] hover:bg-[#f4f2ff] transition-colors"
-                    style={{ height: 36, paddingLeft: 12, paddingRight: 12, paddingTop: 12, paddingBottom: 12, color: '#2e2a41' }}
-                    aria-label="Log out"
-                >
-                    <Icon name="logout" size={24} />
-                </button>
-            </div>
-        )
-    }
-
     return (
         // gap-px = 1px between upsell card and user row
         <div
-            className={['flex flex-col items-start', className].join(' ')}
-            style={{ gap: 1, fontFamily: 'Commissioner, sans-serif', width: 222 }}
+            className={['flex flex-col items-start w-full', className].join(' ')}
+            style={{ gap: 1, fontFamily: '"Google Sans Flex", sans-serif' }}
         >
             {/* Upsell section — free only */}
             {accountType === 'free' && (
@@ -62,11 +35,11 @@ export function LowerMenu({
                     }}
                 >
                     {/* Account type: Free */}
-                    <p style={{ color: '#2e2a41', width: 191, fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)' }}>
+                    <p style={{ color: '#2e2a41', fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)' }}>
                         Account type: <strong>Free</strong>
                     </p>
                     {/* Upsell copy */}
-                    <p style={{ color: '#2e2a41', width: 191, fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)' }}>
+                    <p style={{ color: '#2e2a41', fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)' }}>
                         Get <strong>Birdiva Pro</strong> to access all features
                     </p>
                     {/* CTA button — bg #e9e5ff, purple text, min-h-44, px-16 py-8 rounded-8 */}
@@ -151,7 +124,7 @@ export function ProBadge({ className = '' }: { className?: string }) {
                 background: 'linear-gradient(180deg, #7b61ff 0%, #5f44e8 100%)',
                 border: '1px solid #ffffff',
                 color: '#ffffff',
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
                 lineHeight: 'normal',
                 paddingTop: 1,
                 paddingBottom: 2,

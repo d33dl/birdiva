@@ -15,7 +15,7 @@ export function DashboardEmptyState({ onCreateCampaign }: DashboardEmptyStatePro
                 justifyContent: 'center',
                 gap: 16,
                 padding: 64,
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
             }}
         >
             {/* Icon */}

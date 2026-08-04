@@ -46,6 +46,10 @@ export interface ActionNodeData extends Record<string, unknown> {
     conditions?: ActionNodeCondition[]
     /** true = no target handle at top (for first-action nodes) */
     isFirst?: boolean
+    /** true = hide the bottom + button (for terminal nodes like End automation, Send notification) */
+    hideOutputButton?: boolean
+    /** Semantic key for the bottom source handle when conditions.length === 0 */
+    bottomHandleSemantic?: string
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -70,11 +74,28 @@ export function ActionNode({ id, data }: NodeProps) {
     // Which condition's picker is open (by condition id), or null
     const [openPickerFor, setOpenPickerFor] = useState<string | null>(null)
 
+    // Bottom output (conditionless nodes with an output)
+    const bottomHandleId = d.bottomHandleSemantic ?? 'output'
+    const bottomPickerCtx: PickerContext | undefined = d.bottomHandleSemantic
+        ? { conditionSemantic: d.bottomHandleSemantic }
+        : undefined
+    const showBottomOutput = conditions.length === 0 && !d.hideOutputButton
+    const bottomHasOptions = showBottomOutput ? getFilteredOptions(bottomPickerCtx).length > 0 : false
+    const bottomHasEdge = showBottomOutput ? edges.some(e => e.source === id && e.sourceHandle === bottomHandleId) : false
+
     function handleAddNode(conditionId: string, option: PickerOption) {
         const current = getNode(id)
         const pos = current?.position ?? { x: 0, y: 0 }
 
-        // Place new node 280px below, offset by condition index
+        // Estimate this node's rendered height so the new node lands ~60px below
+        const DESIRED_GAP = 60
+        const estimatedHeight =
+            170                                                        // base card (title + delay + stats + padding)
+            + (d.placeholder || d.message ? 56 : 0)                  // message area
+            + (conditions.length > 0 ? 73 : 0)                       // conditions section
+            + (showBottomOutput ? 32 : 0)                             // bottom + button
+        const yOffset = estimatedHeight + DESIRED_GAP
+
         const condIndex = conditions.findIndex((c) => c.id === conditionId)
         const xOffset = conditions.length > 1
             ? (condIndex - (conditions.length - 1) / 2) * 320
@@ -95,7 +116,7 @@ export function ActionNode({ id, data }: NodeProps) {
             {
                 id: newId,
                 type: option.type,
-                position: { x: pos.x + xOffset, y: pos.y + 360 },
+                position: { x: pos.x + xOffset, y: pos.y + yOffset },
                 data: newNodeData,
             },
         ])
@@ -114,7 +135,7 @@ export function ActionNode({ id, data }: NodeProps) {
 
     return (
         <div
-            style={{ position: 'relative', width: NODE_WIDTH, fontFamily: 'Commissioner, sans-serif', cursor: 'pointer' }}
+            style={{ position: 'relative', width: NODE_WIDTH, fontFamily: '"Google Sans Flex", sans-serif', cursor: 'pointer' }}
             onClick={() => selectNode(id)}
         >
             {/* Incoming handle — not connectable via drag */}
@@ -219,6 +240,52 @@ export function ActionNode({ id, data }: NodeProps) {
                     </div>
                 )}
             </div>
+
+            {/* ── Bottom output (conditionless nodes) ── */}
+            {showBottomOutput && (
+                <>
+                    {bottomHasOptions && !bottomHasEdge && (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 4 }}>
+                            <div style={{ position: 'relative' }}>
+                                <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setOpenPickerFor(p => p === bottomHandleId ? null : bottomHandleId) }}
+                                    style={{
+                                        width: 28,
+                                        height: 28,
+                                        border: '1px solid #c7bfe9',
+                                        borderRadius: 8,
+                                        backgroundColor: openPickerFor === bottomHandleId ? '#f4f2ff' : '#ffffff',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                        transition: 'background-color 120ms',
+                                        color: '#7b61ff',
+                                    }}
+                                >
+                                    <Icon name="add" size={20} />
+                                </button>
+                                {openPickerFor === bottomHandleId && (
+                                    <NodePicker
+                                        onSelect={(opt) => handleAddNode(bottomHandleId, opt)}
+                                        onClose={() => setOpenPickerFor(null)}
+                                        context={bottomPickerCtx}
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    )}
+                    <Handle
+                        type="source"
+                        position={Position.Bottom}
+                        id={bottomHandleId}
+                        isConnectable={false}
+                        style={{ background: '#c7bfe9', border: 'none', width: 8, height: 8 }}
+                    />
+                </>
+            )}
 
             {/* ── Condition outputs ── */}
             {conditions.length > 0 && (

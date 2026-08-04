@@ -12,7 +12,15 @@ const PATH_TO_NAV_ID: Record<string, string> = {
     '/automation/contacts':       'contacts',
     '/automation/automation':     'automation',
     '/automation/connect-senders': 'connect-senders',
+    '/automation/accounts':       'target-accounts',
     '/automation/builder':        'automation',  // builder keeps automation nav active
+}
+
+// Dynamic routes: match by prefix
+function getNavId(pathname: string): string {
+    if (pathname.startsWith('/automation/contacts')) return 'contacts'
+    if (pathname.startsWith('/automation/accounts')) return 'target-accounts'
+    return PATH_TO_NAV_ID[pathname] ?? 'dashboard'
 }
 
 const NAV_ID_TO_PATH: Record<string, string> = {
@@ -21,12 +29,13 @@ const NAV_ID_TO_PATH: Record<string, string> = {
     'contacts':        '/automation/contacts',
     'automation':      '/automation/automation',
     'connect-senders': '/automation/connect-senders',
+    'target-accounts': '/automation/accounts',
 }
 
 export default function AutomationLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()
     const router = useRouter()
-    const activeId = PATH_TO_NAV_ID[pathname] ?? 'dashboard'
+    const activeId = getNavId(pathname)
 
     function handleSelect(id: string) {
         const path = NAV_ID_TO_PATH[id]
@@ -36,10 +45,8 @@ export default function AutomationLayout({ children }: { children: React.ReactNo
     return (
         <div style={{ display: 'flex', height: '100vh', backgroundColor: '#fbfaff', overflow: 'hidden' }}>
             <Sidebar
-                variant="automation"
                 activeId={activeId}
                 onSelect={handleSelect}
-                campaignName="Company Name"
                 accountType="free"
                 userName="Fura"
             />

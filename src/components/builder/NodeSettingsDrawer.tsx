@@ -195,7 +195,7 @@ function ActionPanel({ nodeId, data }: { nodeId: string; data: ActionNodeData })
                 padding: '10px 12px',
                 fontSize: 14,
                 color: '#2e2a41',
-                fontFamily: 'Commissioner, sans-serif',
+                fontFamily: '"Google Sans Flex", sans-serif',
                 lineHeight: '20px',
                 boxSizing: 'border-box',
                 outline: 'none',

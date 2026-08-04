@@ -11,7 +11,7 @@ const campaignOptions = [
 const meta: Meta = {
     title: 'Design System/Select',
     parameters: { layout: 'centered' },
-    decorators: [(Story) => <div style={{ fontFamily: 'Commissioner, sans-serif', minWidth: 280, padding: '20px 0 120px' }}><Story /></div>],
+    decorators: [(Story) => <div style={{ fontFamily: '"Google Sans Flex", sans-serif', minWidth: 280, padding: '20px 0 120px' }}><Story /></div>],
 }
 export default meta
 type Story = StoryObj
