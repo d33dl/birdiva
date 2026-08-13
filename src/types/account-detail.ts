@@ -26,10 +26,24 @@ export interface ReportSectionDef {
 }
 
 export interface IndustryRow {
-    rank: number
+    icon: string
     vertical: string
-    verdict: 'Selected' | 'Cut'
-    reason: string
+    regulatory: string
+    competitive: string
+    operationalPain: string
+    budget: string
+    techMaturity: string
+    growth: string
+    verdict: string
+}
+
+export interface IndustryData {
+    selected: { icon: string; name: string }[]
+    selectionBasis: string
+    selectionBasisSources: number[]
+    strongestDriver: string
+    strongestDriverSources: number[]
+    rows: IndustryRow[]
 }
 
 export interface TargetAccountRow {
@@ -62,12 +76,52 @@ export interface OutreachCadence {
     messages: OutreachMessage[]
 }
 
+export interface PropertyRow {
+    label: string
+    value: string | string[]
+    sources?: number[]
+}
+
+export interface CompetitorRow {
+    tier: string
+    players: string
+    position: string
+}
+
+export interface ProductCompetitiveData {
+    properties: PropertyRow[]
+    estimatedAcv: string
+    switchingCost: string
+    competitors: CompetitorRow[]
+}
+
+export interface GeoClusterRow {
+    priority: number
+    cluster: string
+    whyNow: string
+    datedHook: string
+    effort: string
+}
+
+export interface GeographyData {
+    oneLiner: string
+    marketCount: number
+    clientConstraint: string
+    properties: PropertyRow[]
+    clusters: GeoClusterRow[]
+    watchlistCountries: { code: string; name: string }[]
+}
+
 export interface AccountDetail {
     meta: ReportMeta
     sections: ReportSectionDef[]
-    industries: IndustryRow[]
+    industries: IndustryData
     targetAccounts: TargetAccountRow[]
     cadences: OutreachCadence[]
     nextSteps: string[]
     executiveSummary: string[]
+    headline: string
+    productCompetitive: ProductCompetitiveData
+    segmentProperties: PropertyRow[]
+    geography: GeographyData
 }

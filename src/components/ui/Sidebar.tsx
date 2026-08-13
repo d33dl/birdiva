@@ -260,6 +260,31 @@ function MenuSection({ items, activeId, onSelect }: {
     )
 }
 
+// ─── Collapsed icon button ────────────────────────────────────────────────────
+
+function NavIconButton({ icon, label, active, onClick }: {
+    icon: string; label: string; active: boolean; onClick: () => void
+}) {
+    return (
+        <div
+            role="button"
+            tabIndex={0}
+            onClick={onClick}
+            onKeyDown={e => e.key === 'Enter' && onClick()}
+            title={label}
+            style={{
+                width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                borderRadius: 8, backgroundColor: active ? '#f4f2ff' : 'transparent',
+                cursor: 'pointer', transition: 'background-color 120ms', color: '#2e2a41',
+            }}
+            onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = '#f4f2ff' }}
+            onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent' }}
+        >
+            {icon === 'linkedin' ? <LinkedInIcon /> : <Icon name={icon} size={20} />}
+        </div>
+    )
+}
+
 // ─── Main component ────────────────────────────────────────────────────────────
 
 export function Sidebar({
@@ -273,6 +298,7 @@ export function Sidebar({
 }: SidebarProps) {
     const [company, setCompany] = useState<CompanyId>('birdiva')
     const [dropdownOpen, setDropdownOpen] = useState(false)
+    const [collapsed, setCollapsed] = useState(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -295,7 +321,7 @@ export function Sidebar({
         <div
             className={className}
             style={{
-                width: 282,
+                width: collapsed ? 68 : 282,
                 flexShrink: 0,
                 height: '100%',
                 backgroundColor: '#fbfaff',
@@ -303,119 +329,218 @@ export function Sidebar({
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                paddingLeft: 20,
-                paddingRight: 20,
+                paddingLeft: collapsed ? 14 : 20,
+                paddingRight: collapsed ? 14 : 20,
                 paddingTop: 32,
                 paddingBottom: 32,
                 boxSizing: 'border-box',
                 fontFamily: '"Google Sans Flex", sans-serif',
-                overflowY: 'auto',
+                overflowY: collapsed ? 'hidden' : 'auto',
+                overflowX: 'hidden',
+                transition: 'width 200ms ease, padding 200ms ease',
             }}
         >
             {/* ── Upper section ── */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center', width: '100%' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: collapsed ? 12 : 20, alignItems: 'center', width: '100%' }}>
 
-                {/* Logo */}
-                <div style={{ height: 24, width: '100%', display: 'flex', alignItems: 'center' }}>
-                    <img src="/logo.svg" alt="birdiva" style={{ width: 86, height: 20 }} />
-                </div>
-
-                {/* Company selector */}
-                <div ref={dropdownRef} style={{ position: 'relative', width: '100%' }}>
+                {/* Logo + collapse toggle */}
+                <div style={{
+                    height: 24, width: '100%',
+                    display: 'flex', alignItems: 'center',
+                    justifyContent: collapsed ? 'center' : 'space-between',
+                }}>
+                    {!collapsed && (
+                        <img src="/logo.svg" alt="birdiva" style={{ width: 86, height: 20 }} />
+                    )}
                     <button
                         type="button"
-                        onClick={() => setDropdownOpen(v => !v)}
+                        onClick={() => { setCollapsed(c => !c); setDropdownOpen(false) }}
                         style={{
-                            width: '100%',
-                            backgroundColor: '#ffffff',
-                            borderRadius: 8,
-                            padding: '12px 16px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            border: 'none',
-                            cursor: 'pointer',
-                            gap: 8,
+                            width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            background: 'none', border: 'none', cursor: 'pointer', borderRadius: 6,
+                            color: '#7e7c8b', transition: 'background-color 120ms', flexShrink: 0,
                         }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = '#f4f2ff'}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'}
+                        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                     >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <div style={{
-                                width: 32,
-                                height: 32,
-                                borderRadius: 6,
-                                backgroundColor: current.avatarBg,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0,
-                            }}>
-                                <span style={{ fontSize: 16, fontWeight: 700, color: '#ffffff', fontFamily: '"Google Sans Flex", sans-serif', lineHeight: 1 }}>{current.avatarLetter}</span>
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                                <span style={{ fontSize: 11, lineHeight: 'normal', color: '#7e7c8b', fontFamily: '"Google Sans Flex", sans-serif' }}>
-                                    {company === 'birdiva' ? 'Admin' : 'Company'}
-                                </span>
-                                <span style={{ fontSize: 15, lineHeight: '22px', color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif', whiteSpace: 'nowrap' }}>
-                                    {current.label}
-                                </span>
-                            </div>
-                        </div>
-                        <Icon name="arrow_drop_down" size={24} />
+                        <Icon name={collapsed ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left'} size={18} />
                     </button>
-
-                    {dropdownOpen && (
-                        <div style={{
-                            position: 'absolute', left: 0, right: 0, top: 'calc(100% + 4px)',
-                            backgroundColor: '#ffffff', border: '1px solid #e9e5ff',
-                            borderRadius: 8, boxShadow: '0 4px 16px rgba(46,42,65,0.12)',
-                            padding: 4, zIndex: 100,
-                        }}>
-                            {COMPANIES.map(c => (
-                                <button
-                                    key={c.id}
-                                    type="button"
-                                    onClick={() => { setCompany(c.id); setDropdownOpen(false) }}
-                                    style={{
-                                        width: '100%',
-                                        display: 'flex', alignItems: 'center', gap: 8,
-                                        padding: '8px 12px', borderRadius: 6,
-                                        background: c.id === company ? '#f4f2ff' : 'none',
-                                        border: 'none', cursor: 'pointer',
-                                        fontFamily: '"Google Sans Flex", sans-serif',
-                                        transition: 'background-color 120ms',
-                                    }}
-                                    onMouseEnter={e => { if (c.id !== company) e.currentTarget.style.backgroundColor = '#f4f2ff' }}
-                                    onMouseLeave={e => { if (c.id !== company) e.currentTarget.style.backgroundColor = 'transparent' }}
-                                >
-                                    <div style={{
-                                        width: 24, height: 24, borderRadius: 4,
-                                        backgroundColor: c.avatarBg,
-                                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                                    }}>
-                                        <span style={{ fontSize: 12, fontWeight: 700, color: '#ffffff', lineHeight: 1 }}>{c.avatarLetter}</span>
-                                    </div>
-                                    <span style={{ fontSize: 13, color: '#2e2a41' }}>{c.label}</span>
-                                    {c.id === company && <span style={{ marginLeft: 'auto', color: '#7b61ff', display: 'flex' }}><Icon name="check" size={16} /></span>}
-                                </button>
-                            ))}
-                        </div>
-                    )}
                 </div>
 
-                {/* Top nav (admin or GTM) */}
-                <MenuSection items={topItems} activeId={activeId} onSelect={handleSelect} />
+                {collapsed ? (
+                    /* ── Collapsed: avatar + icon nav ── */
+                    <>
+                        <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setCollapsed(false)}
+                            onKeyDown={e => e.key === 'Enter' && setCollapsed(false)}
+                            title={current.label}
+                            style={{
+                                width: 36, height: 36, borderRadius: 8,
+                                backgroundColor: current.avatarBg,
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                cursor: 'pointer', flexShrink: 0,
+                            }}
+                        >
+                            <span style={{ fontSize: 16, fontWeight: 700, color: '#ffffff', lineHeight: 1 }}>
+                                {current.avatarLetter}
+                            </span>
+                        </div>
 
-                {/* Automation menu */}
-                <MenuSection items={AUTOMATION_ITEMS} activeId={activeId} onSelect={handleSelect} />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center', width: '100%' }}>
+                            {topItems.map(item => (
+                                <NavIconButton
+                                    key={item.id}
+                                    icon={item.icon!}
+                                    label={item.label}
+                                    active={activeId === item.id}
+                                    onClick={() => handleSelect(item.id)}
+                                />
+                            ))}
+                        </div>
+
+                        <div style={{ width: 28, height: 1, backgroundColor: '#e9e5ff', flexShrink: 0 }} />
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center', width: '100%' }}>
+                            {AUTOMATION_ITEMS.map(item => (
+                                <NavIconButton
+                                    key={item.id}
+                                    icon={item.icon!}
+                                    label={item.label}
+                                    active={activeId === item.id}
+                                    onClick={() => handleSelect(item.id)}
+                                />
+                            ))}
+                        </div>
+                    </>
+                ) : (
+                    /* ── Expanded: full company selector + nav ── */
+                    <>
+                        {/* Company selector */}
+                        <div ref={dropdownRef} style={{ position: 'relative', width: '100%' }}>
+                            <button
+                                type="button"
+                                onClick={() => setDropdownOpen(v => !v)}
+                                style={{
+                                    width: '100%',
+                                    backgroundColor: '#ffffff',
+                                    borderRadius: 8,
+                                    padding: '12px 16px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    gap: 8,
+                                }}
+                            >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <div style={{
+                                        width: 32,
+                                        height: 32,
+                                        borderRadius: 6,
+                                        backgroundColor: current.avatarBg,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0,
+                                    }}>
+                                        <span style={{ fontSize: 16, fontWeight: 700, color: '#ffffff', fontFamily: '"Google Sans Flex", sans-serif', lineHeight: 1 }}>{current.avatarLetter}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                        <span style={{ fontSize: 11, lineHeight: 'normal', color: '#7e7c8b', fontFamily: '"Google Sans Flex", sans-serif' }}>
+                                            {company === 'birdiva' ? 'Admin' : 'Company'}
+                                        </span>
+                                        <span style={{ fontSize: 15, lineHeight: '22px', color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif', whiteSpace: 'nowrap' }}>
+                                            {current.label}
+                                        </span>
+                                    </div>
+                                </div>
+                                <Icon name="arrow_drop_down" size={24} />
+                            </button>
+
+                            {dropdownOpen && (
+                                <div style={{
+                                    position: 'absolute', left: 0, right: 0, top: 'calc(100% + 4px)',
+                                    backgroundColor: '#ffffff', border: '1px solid #e9e5ff',
+                                    borderRadius: 8, boxShadow: '0 4px 16px rgba(46,42,65,0.12)',
+                                    padding: 4, zIndex: 100,
+                                }}>
+                                    {COMPANIES.map(c => (
+                                        <button
+                                            key={c.id}
+                                            type="button"
+                                            onClick={() => { setCompany(c.id); setDropdownOpen(false) }}
+                                            style={{
+                                                width: '100%',
+                                                display: 'flex', alignItems: 'center', gap: 8,
+                                                padding: '8px 12px', borderRadius: 6,
+                                                background: c.id === company ? '#f4f2ff' : 'none',
+                                                border: 'none', cursor: 'pointer',
+                                                fontFamily: '"Google Sans Flex", sans-serif',
+                                                transition: 'background-color 120ms',
+                                            }}
+                                            onMouseEnter={e => { if (c.id !== company) (e.currentTarget as HTMLElement).style.backgroundColor = '#f4f2ff' }}
+                                            onMouseLeave={e => { if (c.id !== company) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent' }}
+                                        >
+                                            <div style={{
+                                                width: 24, height: 24, borderRadius: 4,
+                                                backgroundColor: c.avatarBg,
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                                            }}>
+                                                <span style={{ fontSize: 12, fontWeight: 700, color: '#ffffff', lineHeight: 1 }}>{c.avatarLetter}</span>
+                                            </div>
+                                            <span style={{ fontSize: 13, color: '#2e2a41' }}>{c.label}</span>
+                                            {c.id === company && <span style={{ marginLeft: 'auto', color: '#7b61ff', display: 'flex' }}><Icon name="check" size={16} /></span>}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Top nav (admin or GTM) */}
+                        <MenuSection items={topItems} activeId={activeId} onSelect={handleSelect} />
+
+                        {/* Automation menu */}
+                        <MenuSection items={AUTOMATION_ITEMS} activeId={activeId} onSelect={handleSelect} />
+                    </>
+                )}
             </div>
 
             {/* ── Lower menu ── */}
-            <LowerMenu
-                accountType={accountType}
-                userName={userName}
-                onLogout={onLogout}
-                onUpgrade={onUpgrade}
-            />
+            {collapsed ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
+                    <div style={{
+                        width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        borderRadius: 8, color: '#2e2a41',
+                    }} title={userName}>
+                        <Icon name="person" size={20} />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onLogout}
+                        style={{
+                            width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            background: 'none', border: 'none', cursor: 'pointer', borderRadius: 8,
+                            color: '#7e7c8b', transition: 'background-color 120ms',
+                        }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = '#f4f2ff'}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'}
+                        aria-label="Log out"
+                    >
+                        <Icon name="logout" size={20} />
+                    </button>
+                </div>
+            ) : (
+                <LowerMenu
+                    accountType={accountType}
+                    userName={userName}
+                    onLogout={onLogout}
+                    onUpgrade={onUpgrade}
+                />
+            )}
         </div>
     )
 }

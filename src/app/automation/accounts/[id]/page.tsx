@@ -1,18 +1,23 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, Fragment } from 'react'
 import { useRouter } from 'next/navigation'
 import { use } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Avatar } from '@/components/ui/Avatar'
-import { TABLE_ROW_HEIGHT, TABLE_BORDER, TableScoreBadge } from '@/components/ui/TablePrimitives'
+import {
+    TABLE_ROW_HEIGHT, TABLE_BORDER, TableScoreBadge,
+    SectionNumber,
+} from '@/components/ui/TablePrimitives'
 import { CircleFlag } from '@/components/ui/CircleFlag'
 import { getAccountDetail } from '@/lib/mock-data/account-detail'
 import type { AccountVerdict } from '@/types/accounts'
 import type {
-    ReportMeta, ReportSectionDef, IndustryRow, TargetAccountRow,
+    ReportMeta, ReportSectionDef, IndustryRow, IndustryData, TargetAccountRow,
     OutreachCadence, OutreachMessage,
+    PropertyRow, CompetitorRow, ProductCompetitiveData,
+    GeoClusterRow, GeographyData,
 } from '@/types/account-detail'
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────
@@ -38,21 +43,6 @@ function StatusBadge({ status }: { status: 'carry' | 'regenerating' }) {
     )
 }
 
-// ─── Section number badge ───────────────────────────────────────────────────
-
-function SectionNumber({ n }: { n: string }) {
-    return (
-        <span style={{
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 24, height: 24, borderRadius: '50%',
-            backgroundColor: '#2e2a41', color: '#ffffff',
-            fontSize: 11, fontWeight: 600, flexShrink: 0,
-        }}>
-            {n}
-        </span>
-    )
-}
-
 // ─── Card row helper (label on left, value on right) ────────────────────────
 
 function CardRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -66,7 +56,7 @@ function CardRow({ label, children }: { label: string; children: React.ReactNode
                 fontFamily: '"Google Sans Flex", sans-serif', fontWeight: 400,
                 flexShrink: 0,
             }}>{label}</span>
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
                 {children}
             </div>
         </div>
@@ -129,6 +119,7 @@ function CardShell({ number, title, children, onClick }: {
                 fontFamily: '"Google Sans Flex", sans-serif',
                 cursor: onClick ? 'pointer' : undefined,
                 transition: 'border-color 120ms, box-shadow 120ms',
+                minWidth: 0, overflow: 'hidden',
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, height: 32 }}>
@@ -142,9 +133,9 @@ function CardShell({ number, title, children, onClick }: {
     )
 }
 
-function ExecSummaryCard({ meta, summary }: { meta: ReportMeta; summary: string[] }) {
+function ExecSummaryCard({ meta, summary, onClick }: { meta: ReportMeta; summary: string[]; onClick?: () => void }) {
     return (
-        <CardShell number="0" title="Exec summary">
+        <CardShell number="0" title="Exec summary" onClick={onClick}>
             <CardRow label="Score:">
                 <ValueNumber variant="score">{meta.fitScore}</ValueNumber>
             </CardRow>
@@ -160,9 +151,9 @@ function ExecSummaryCard({ meta, summary }: { meta: ReportMeta; summary: string[
     )
 }
 
-function ProductCard() {
+function ProductCard({ onClick }: { onClick?: () => void }) {
     return (
-        <CardShell number="1" title="Product & Competitive">
+        <CardShell number="1" title="Product & Competitive" onClick={onClick}>
             <CardRow label="Tags:">
                 <ValueTag>Unique</ValueTag>
                 <ValueTag>Growing fast</ValueTag>
@@ -178,51 +169,24 @@ function ProductCard() {
     )
 }
 
-const GEO_TIER1 = [
-    { code: 'cz', name: 'Czechia' },
-    { code: 'fr', name: 'France' },
-    { code: 'pl', name: 'Poland' },
-]
-const GEO_TIER2 = [
-    { code: 'cz', name: 'Czechia' },
-    { code: 'fr', name: 'France' },
-    { code: 'pl', name: 'Poland' },
-]
-
-function GeoFlagList({ flags }: { flags: { code: string; name: string }[] }) {
+function GeographyCard({ geo, onClick }: { geo: GeographyData; onClick?: () => void }) {
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            {flags.map(f => (
-                <span key={f.code + f.name} style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 4,
-                    height: 26, padding: '0 8px', borderRadius: 6,
-                    fontSize: 13, lineHeight: '20px', color: '#2e2a41', fontWeight: 400,
-                    backgroundColor: '#f4f2ff',
-                }}>
-                    <CircleFlag code={f.code} size="sm" />
-                    {f.name}
-                </span>
-            ))}
-        </div>
-    )
-}
-
-function GeographyCard() {
-    return (
-        <CardShell number="2" title="Geography">
-            <CardRow label="Tier 1:">
-                <GeoFlagList flags={GEO_TIER1} />
+        <CardShell number="2" title="Geography" onClick={onClick}>
+            <CardRow label="Markets:">
+                <ValueNumber>{geo.marketCount}</ValueNumber>
             </CardRow>
-            <CardRow label="Tier 2:">
-                <GeoFlagList flags={GEO_TIER2} />
-            </CardRow>
+            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {geo.clusters.map(c => (
+                    <ValueTag key={c.priority}>{c.cluster}</ValueTag>
+                ))}
+            </div>
         </CardShell>
     )
 }
 
-function SegmentCard() {
+function SegmentCard({ onClick }: { onClick?: () => void }) {
     return (
-        <CardShell number="3" title="Segment">
+        <CardShell number="3" title="Segment" onClick={onClick}>
             <CardRow label="Revenue:">
                 <ValueTag>€8-25B</ValueTag>
             </CardRow>
@@ -233,42 +197,207 @@ function SegmentCard() {
     )
 }
 
-function IndustryTargetsCard({ industries }: { industries: IndustryRow[] }) {
-    const selected = industries.filter(i => i.verdict === 'Selected')
+function IndustryTargetsCard({ industries, onClick }: { industries: IndustryData; onClick?: () => void }) {
+    const selectedCount = industries.rows.filter(r => r.verdict === 'Selected').length
+    const cutCount = industries.rows.length - selectedCount
     return (
-        <CardShell number="4" title="Industry targets">
+        <CardShell number="4" title="Industry targets" onClick={onClick}>
             <CardRow label="Selected:">
-                <ValueNumber>{selected.length}</ValueNumber>
+                <ValueNumber>{selectedCount}</ValueNumber>
             </CardRow>
-            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                {selected.map(ind => (
-                    <ValueTag key={ind.rank}>{ind.vertical}</ValueTag>
-                ))}
-            </div>
+            <CardRow label="Cut:">
+                <ValueNumber>{cutCount}</ValueNumber>
+            </CardRow>
         </CardShell>
     )
 }
 
-const ICP_DEPARTMENTS = ['BD/New markets', 'Quality/Cert', 'Engineering', 'C-Suite']
+const ICP_SUMMARY = {
+    primaryPersona: { icon: 'shield_person', text: 'IT Director / CIO / Head of IT (economic buyer and usually champion in one person)' },
+    committeeSize: '3 people in a 100–1,000-employee firm',
+    departments: [
+        { icon: 'dns', name: 'IT/Infrastructure (owner)' },
+        { icon: 'policy', name: 'Compliance/DPO (influencer-blocker)' },
+        { icon: 'apartment', name: 'General Management (signer)' },
+        { icon: 'precision_manufacturing', name: 'Operations/OT (site-level influencer in manufacturing/utilities)' },
+        { icon: 'local_shipping', name: 'Transport & logistics' },
+    ],
+    fastestEntry: 'A newly hired or incoming security officer (ISB, SZBI plenipotentiary, security engineer) building an ISMS from zero',
+    fastestEntrySources: [1, 11],
+}
 
-function ICPMapCard() {
+const ICP_DEPARTMENTS_TABLE = [
+    { icon: 'dns',                     department: 'IT / Infrastructure',                      fn: 'Runs everything from AD to firewalls with 1–5 people',                          problem: 'Log collection/retention is manual or absent; audits eat weeks; incidents unreconstructable',         kpis: 'Uptime, ticket backlog, audit findings',                       valueProp: '"Evidence produced automatically; no agents, no new headcount"' },
+    { icon: 'policy',                  department: 'Compliance / DPO / QHSE',                  fn: 'Owns ISO 27001, GDPR, CyFun/ACN/KRITIS files',                                 problem: 'Cannot prove log integrity or access history to auditors',                                           kpis: 'Audit pass rate, findings closed, certification dates',        valueProp: '"Control-by-control signed evidence mapped to your framework"' },
+    { icon: 'apartment',               department: 'General Management / Vorstand / DG',       fn: 'Signs risk measures: now with personal liability under NIS2 [3]',                problem: 'Fines and personal responsibility for unapproved cyber-risk management',                             kpis: 'Fine avoidance, insurance terms, certification wins',          valueProp: '"Fixed small cost closes a board-level liability"' },
+    { icon: 'precision_manufacturing', department: 'Operations / OT (plants, depots)',          fn: 'Production continuity',                                                         problem: 'Post-incident forensics gap; OEM/customer supply-chain audits',                                      kpis: 'OEE, delivery reliability, customer audit results',            valueProp: '"Agentless: nothing installed on production systems"' },
+]
+
+const ICP_PERSONAS_TABLE = [
+    { icon: 'shield_person',        persona: 'IT Director / CIO',                                          responsibilities: 'Whole IT estate, vendor budget',                     directKpis: 'Uptime, audit findings, project delivery',       pain: 'NIS2 evidence work lands on a team of 3',                                                       buyingRole: 'Economic Buyer + Champion',     valueProp: 'Audit answers from one console at device-level pricing' },
+    { icon: 'admin_panel_settings', persona: 'IT Security Officer / ISB / SZBI lead (often brand-new role)', responsibilities: 'Build ISMS, incident register, report to management', directKpis: 'ISMS milestones, incident reporting SLAs',       pain: 'Registers exist on paper; logs are scattered and unsigned',                                      buyingRole: 'Champion',                      valueProp: 'The evidence layer their ISMS needs on day one [1] [11]' },
+    { icon: 'terminal',             persona: 'Sysadmin / Sistemista',                                      responsibilities: 'AD, network, firewall, backups',                     directKpis: 'Ticket SLAs',                                   pain: 'Log exports by hand per audit request',                                                          buyingRole: 'Influencer / user',             valueProp: 'Searchable signed logs in minutes, not export marathons' },
+    { icon: 'gavel',                persona: 'DPO / Compliance / QHSE Manager',                            responsibilities: 'GDPR, ISO/CyFun/ACN files, audits',                  directKpis: 'Findings, certification dates',                  pain: 'Cannot evidence access control or retention',                                                    buyingRole: 'Influencer, potential Blocker', valueProp: 'Framework-mapped evidence documents, no vendor pitch' },
+    { icon: 'account_balance',      persona: 'MD / Vorstand / Direttore Generale',                         responsibilities: 'Legal responsibility, budget sign-off',               directKpis: 'Fines avoided, insurance, certifications',       pain: 'Cannot evidence access. Personal liability under NIS2 national laws control or retention',       buyingRole: 'Decision-Maker',                valueProp: 'Liability closed for a fixed, small line item' },
+    { icon: 'factory',              persona: 'Plant / OT Manager',                                         responsibilities: 'Production sites',                                   directKpis: 'OEE, delivery',                                  pain: 'Fears agents on production machines',                                                            buyingRole: 'Influencer (warm-intro only)',  valueProp: 'Agentless collection, zero production risk' },
+]
+
+const ICP_FOOTER = {
+    buyingCommittee: 'Economic Buyer = IT Director (or MD where IT reports to finance) · Champion = IT Director or new security hire · Evaluator = sysadmin · Technical Approver = IT Director · Blocker to neutralize = DPO/QHSE · Executive Sponsor = MD/Vorstand (only needed above €25K).',
+    languageRegister: 'WORKS: audit-ready, evidence, retention, agentless, fixed cost per device, ISMS, incident register, KRITIS/ACN/CyFun/S46 (use the buyer\'s national vocabulary), Garanzia A45 provision (IT). AVOIDS: "digital transformation", "next-gen SOC", "AI-powered" as a lead, "$/GB ingest" talk. POISONS: "rip and replace", implying their team failed during a breach, sales language to compliance officers, em-dash-any-styled templates.',
+}
+
+function ICPContent({ oneLiner }: { oneLiner: string }) {
+    const HEADER: React.CSSProperties = {
+        fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500,
+        lineHeight: 'var(--text-caption-lg-lh)', padding: '0 20px',
+    }
+    const CELL: React.CSSProperties = {
+        fontSize: 'var(--text-body-content-size)', color: '#2e2a41',
+        lineHeight: 'var(--text-body-content-lh)', padding: '18px 20px',
+    }
     return (
-        <CardShell number="5" title="ICP Map">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <p style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#7e7c8b', margin: 0 }}>
+                {oneLiner}
+            </p>
+
+            {/* ── Summary property table ── */}
+            <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff', backgroundColor: '#ffffff' }}>
+                {/* Primary persona */}
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', minHeight: 56 }}>
+                    <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', borderRight: '1px solid #F4F2FF', backgroundColor: '#fbfaff' }}>
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', lineHeight: 'var(--text-caption-lg-lh)' }}>Primary persona</span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ color: '#7b61ff', display: 'flex' }}><Icon name={ICP_SUMMARY.primaryPersona.icon} size={20} /></span>
+                        <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>{ICP_SUMMARY.primaryPersona.text}</span>
+                    </div>
+                </div>
+                {/* Committee size */}
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', minHeight: 56 }}>
+                    <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', borderRight: '1px solid #F4F2FF', backgroundColor: '#fbfaff' }}>
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', lineHeight: 'var(--text-caption-lg-lh)' }}>Committee size</span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px' }}>
+                        <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>{ICP_SUMMARY.committeeSize}</span>
+                    </div>
+                </div>
+                {/* Departments impacted */}
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', minHeight: 56 }}>
+                    <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', borderRight: '1px solid #F4F2FF', backgroundColor: '#fbfaff' }}>
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', lineHeight: 'var(--text-caption-lg-lh)' }}>Departments impacted</span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {ICP_SUMMARY.departments.map(d => (
+                            <div key={d.name} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <span style={{ color: '#7b61ff', display: 'flex' }}><Icon name={d.icon} size={20} /></span>
+                                <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)', fontWeight: 500 }}>{d.name}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {/* Fastest entry point */}
+                <div style={{ display: 'flex', minHeight: 56 }}>
+                    <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', borderRight: '1px solid #F4F2FF', backgroundColor: '#fbfaff' }}>
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', lineHeight: 'var(--text-caption-lg-lh)' }}>Fastest entry point</span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px' }}>
+                        <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                            {ICP_SUMMARY.fastestEntry}
+                            {ICP_SUMMARY.fastestEntrySources.map(s => <span key={s} style={{ marginLeft: 4 }}><SourceBadge n={s} /></span>)}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {/* ── Departments table ── */}
+            <span style={{ fontSize: 'var(--text-body-default-size)', fontWeight: 600, color: '#2e2a41', lineHeight: 'var(--text-body-default-lh)' }}>Departments</span>
+            <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff', backgroundColor: '#ffffff' }}>
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', backgroundColor: '#fbfaff', height: 56, alignItems: 'center' }}>
+                    <span style={{ ...HEADER, width: 200, flexShrink: 0 }}>Department</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Function</span>
+                    <span style={{ ...HEADER, flex: 1 }}>How the problem lands</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Top KPIs</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Value prop framing</span>
+                </div>
+                {ICP_DEPARTMENTS_TABLE.map((row, i) => (
+                    <div key={row.department} style={{
+                        display: 'flex', borderBottom: i < ICP_DEPARTMENTS_TABLE.length - 1 ? '1px solid #F4F2FF' : 'none',
+                        minHeight: 56, alignItems: 'flex-start',
+                    }}>
+                        <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                            <span style={{ color: '#7b61ff', display: 'flex', flexShrink: 0, marginTop: 1 }}><Icon name={row.icon} size={20} /></span>
+                            <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)', fontWeight: 500 }}>{row.department}</span>
+                        </div>
+                        <span style={{ ...CELL, flex: 1 }}>{renderWithSources(row.fn)}</span>
+                        <span style={{ ...CELL, flex: 1 }}>{row.problem}</span>
+                        <span style={{ ...CELL, flex: 1 }}>{row.kpis}</span>
+                        <span style={{ ...CELL, flex: 1, fontStyle: 'italic' }}>{row.valueProp}</span>
+                    </div>
+                ))}
+            </div>
+
+            {/* ── Personas table ── */}
+            <span style={{ fontSize: 'var(--text-body-default-size)', fontWeight: 600, color: '#2e2a41', lineHeight: 'var(--text-body-default-lh)' }}>Personas</span>
+            <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff', backgroundColor: '#ffffff' }}>
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', backgroundColor: '#fbfaff', height: 56, alignItems: 'center' }}>
+                    <span style={{ ...HEADER, width: 200, flexShrink: 0 }}>Persona</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Responsibilities</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Direct KPIs</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Pain</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Buying role</span>
+                    <span style={{ ...HEADER, flex: 1 }}>Tailored value prop</span>
+                </div>
+                {ICP_PERSONAS_TABLE.map((row, i) => (
+                    <div key={row.persona} style={{
+                        display: 'flex', borderBottom: i < ICP_PERSONAS_TABLE.length - 1 ? '1px solid #F4F2FF' : 'none',
+                        minHeight: 56, alignItems: 'flex-start',
+                    }}>
+                        <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                            <span style={{ color: '#7b61ff', display: 'flex', flexShrink: 0, marginTop: 1 }}><Icon name={row.icon} size={20} /></span>
+                            <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)', fontWeight: 500 }}>{row.persona}</span>
+                        </div>
+                        <span style={{ ...CELL, flex: 1 }}>{row.responsibilities}</span>
+                        <span style={{ ...CELL, flex: 1 }}>{row.directKpis}</span>
+                        <span style={{ ...CELL, flex: 1 }}>{renderWithSources(row.pain)}</span>
+                        <span style={{ ...CELL, flex: 1 }}>{row.buyingRole}</span>
+                        <span style={{ ...CELL, flex: 1 }}>{renderWithSources(row.valueProp)}</span>
+                    </div>
+                ))}
+            </div>
+
+            {/* ── Footer blocks ── */}
+            <div style={{ display: 'flex', gap: 16 }}>
+                <div style={{ flex: 1, backgroundColor: '#fbfaff', borderRadius: 8, padding: 16 }}>
+                    <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)', display: 'block', marginBottom: 4 }}>Buying committee per deal:</span>
+                    <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>{ICP_FOOTER.buyingCommittee}</span>
+                </div>
+                <div style={{ flex: 1, backgroundColor: '#fbfaff', borderRadius: 8, padding: 16 }}>
+                    <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)', display: 'block', marginBottom: 4 }}>Persona language register (used in §8):</span>
+                    <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>{ICP_FOOTER.languageRegister}</span>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+function ICPMapCard({ onClick }: { onClick?: () => void }) {
+    return (
+        <CardShell number="5" title="ICP Map" onClick={onClick}>
             <CardRow label="Departments:">
-                <ValueNumber>4</ValueNumber>
+                <ValueNumber>{ICP_SUMMARY.departments.length}</ValueNumber>
             </CardRow>
-            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                {ICP_DEPARTMENTS.map(d => (
-                    <ValueTag key={d}>{d}</ValueTag>
-                ))}
-            </div>
+            <CardRow label="Personas:">
+                <ValueNumber>{ICP_PERSONAS_TABLE.length}</ValueNumber>
+            </CardRow>
         </CardShell>
     )
 }
 
-function TargetAccountsSignalsCard({ accounts }: { accounts: TargetAccountRow[] }) {
+function TargetAccountsSignalsCard({ accounts, onClick }: { accounts: TargetAccountRow[]; onClick?: () => void }) {
     return (
-        <CardShell number="6" title="Target accounts & buying signals">
+        <CardShell number="6" title="Target accounts & buying signals" onClick={onClick}>
             <CardRow label="Accounts:">
                 <ValueNumber>{accounts.length}</ValueNumber>
             </CardRow>
@@ -279,10 +408,10 @@ function TargetAccountsSignalsCard({ accounts }: { accounts: TargetAccountRow[] 
     )
 }
 
-function OutreachCadencesCard({ cadences }: { cadences: OutreachCadence[] }) {
+function OutreachCadencesCard({ cadences, onClick }: { cadences: OutreachCadence[]; onClick?: () => void }) {
     const msgCount = cadences.reduce((s, c) => s + c.messages.length, 0)
     return (
-        <CardShell number="7" title="Outreach cadences">
+        <CardShell number="7" title="Outreach cadences" onClick={onClick}>
             <CardRow label="Cadences:">
                 <ValueNumber>{cadences.length}</ValueNumber>
             </CardRow>
@@ -293,57 +422,22 @@ function OutreachCadencesCard({ cadences }: { cadences: OutreachCadence[] }) {
     )
 }
 
-// ─── Next steps checklist panel ─────────────────────────────────────────────
-
-function NextStepsPanel({ steps }: { steps: string[] }) {
-    const [checked, setChecked] = useState<Record<number, boolean>>({})
-
-    function toggle(i: number) {
-        setChecked(s => ({ ...s, [i]: !s[i] }))
-    }
-
-    return (
-        <div style={{
-            backgroundColor: '#ffffff', borderRadius: 12, padding: 20,
-            border: '1px solid #c7bfe9',
-            display: 'flex', flexDirection: 'column', gap: 8,
-        }}>
-            <span style={{ fontSize: 15, fontWeight: 700, lineHeight: '22px', color: '#2e2a41', fontFamily: '"Google Sans Flex", sans-serif' }}>Next steps</span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {steps.map((step, i) => (
-                    <label key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: 'pointer' }}>
-                        <input
-                            type="checkbox"
-                            checked={checked[i] || false}
-                            onChange={() => toggle(i)}
-                            style={{
-                                width: 16, height: 16, maxWidth: 16, maxHeight: 16,
-                                flexShrink: 0, marginTop: 2,
-                                accentColor: '#7b61ff', cursor: 'pointer',
-                            }}
-                        />
-                        <span style={{
-                            fontSize: 13, lineHeight: '20px', color: '#7e7c8b',
-                            fontWeight: 400,
-                            textDecoration: checked[i] ? 'line-through' : 'none',
-                            opacity: checked[i] ? 0.5 : 1,
-                        }}>
-                            {step}
-                        </span>
-                    </label>
-                ))}
-            </div>
-        </div>
-    )
-}
-
 // ─── Full section content components ─────────────────────────────────────────
 
-function ExecutiveSummaryContent({ paragraphs }: { paragraphs: string[] }) {
+function ExecutiveSummaryContent({ headline, paragraphs }: { headline: string; paragraphs: string[] }) {
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{
+                backgroundColor: '#fbfaff', borderRadius: 8, padding: '12px 16px',
+                borderLeft: '3px solid #7b61ff',
+            }}>
+                <span style={{ fontSize: 12, color: '#7e7c8b', fontWeight: 500, lineHeight: '16px' }}>At a glance</span>
+                <p style={{ fontSize: 16, fontWeight: 700, lineHeight: '24px', color: '#2e2a41', margin: '4px 0 0' }}>
+                    {headline}
+                </p>
+            </div>
             {paragraphs.map((p, i) => (
-                <p key={i} style={{ fontSize: 14, lineHeight: '22px', color: '#2e2a41', margin: 0 }}>
+                <p key={i} style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#2e2a41', margin: 0 }}>
                     {p}
                 </p>
             ))}
@@ -351,132 +445,264 @@ function ExecutiveSummaryContent({ paragraphs }: { paragraphs: string[] }) {
     )
 }
 
-const GEO_DATA = {
-    tier1: [
-        { code: 'fr', name: 'France', label: 'New-build EPR2 programme' },
-        { code: 'cz', name: 'Czech Republic', label: 'Dukovany II reactor project' },
-        { code: 'pl', name: 'Poland', label: 'First nuclear programme' },
-        { code: 'gb', name: 'United Kingdom', label: 'SMR competition, Hinkley Point C' },
-    ],
-    tier2: [
-        { code: 'bg', name: 'Bulgaria', label: 'Kozloduy expansion' },
-        { code: 'ro', name: 'Romania', label: 'Cernavodă units 3-4' },
-        { code: 'se', name: 'Sweden', label: 'Fleet life extensions' },
-        { code: 'fi', name: 'Finland', label: 'Olkiluoto 3 operational' },
-        { code: 'nl', name: 'Netherlands', label: 'Borssele replacement study' },
-    ],
-    other: [
-        { code: 'in', name: 'India', label: 'DAE fleet expansion' },
-    ],
-}
+// ─── Geography section (Figma layout) ───────────────────────────────────────
 
-function GeographyContent() {
-    const cellLabel: React.CSSProperties = { fontSize: 13, color: '#2e2a41', fontWeight: 500 }
-    const cellMuted: React.CSSProperties = { fontSize: 13, color: '#7e7c8b', fontWeight: 400 }
-    const tierBadge = (tier: string, color: string): React.CSSProperties => ({
-        display: 'inline-flex', alignItems: 'center', height: 22,
-        padding: '0 8px', borderRadius: 4, fontSize: 11, fontWeight: 600,
-        backgroundColor: color, color: '#2e2a41', whiteSpace: 'nowrap',
-    })
-
-    function renderRows(rows: { code: string; name: string; label: string }[]) {
-        return rows.map(r => (
-            <div key={r.code} style={{
-                display: 'flex', alignItems: 'center', height: 44,
-                borderBottom: '1px solid #F4F2FF', padding: '0 16px', gap: 12,
-            }}>
-                <CircleFlag code={r.code} size="sm" />
-                <span style={{ ...cellLabel, width: 140, flexShrink: 0 }}>{r.name}</span>
-                <span style={cellMuted}>{r.label}</span>
-            </div>
-        ))
-    }
-
+function GeoWatchlistRow({ countries, trailingText, sources }: {
+    countries: { code: string; name: string }[]
+    trailingText: string
+    sources?: number[]
+}) {
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <p style={{ fontSize: 13, lineHeight: '20px', color: '#7e7c8b', margin: 0 }}>
-                Geography was specified by the client (EU + India). Tier 1 markets have active reactor programmes creating near-term procurement demand.
-            </p>
-            <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff' }}>
-                {/* Tier 1 header */}
-                <div style={{
-                    display: 'flex', alignItems: 'center', gap: 8, height: 36,
-                    padding: '0 16px', backgroundColor: '#fbfaff',
-                    borderBottom: '1px solid #F4F2FF',
-                }}>
-                    <span style={tierBadge('1', 'rgba(65,219,182,0.12)')}>Tier 1</span>
-                    <span style={{ fontSize: 12, color: '#7e7c8b' }}>Primary markets</span>
-                </div>
-                {renderRows(GEO_DATA.tier1)}
-
-                {/* Tier 2 header */}
-                <div style={{
-                    display: 'flex', alignItems: 'center', gap: 8, height: 36,
-                    padding: '0 16px', backgroundColor: '#fbfaff',
-                    borderBottom: '1px solid #F4F2FF',
-                }}>
-                    <span style={tierBadge('2', '#f4f2ff')}>Tier 2</span>
-                    <span style={{ fontSize: 12, color: '#7e7c8b' }}>Fast-follow</span>
-                </div>
-                {renderRows(GEO_DATA.tier2)}
-
-                {/* Other */}
-                <div style={{
-                    display: 'flex', alignItems: 'center', gap: 8, height: 36,
-                    padding: '0 16px', backgroundColor: '#fbfaff',
-                    borderBottom: '1px solid #F4F2FF',
-                }}>
-                    <span style={tierBadge('', '#f4f2ff')}>Other</span>
-                </div>
-                {renderRows(GEO_DATA.other)}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                {countries.map(c => (
+                    <span key={c.code} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginRight: 4 }}>
+                        <CircleFlag code={c.code} size="sm" />
+                        <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>{c.name}</span>
+                    </span>
+                ))}
+                <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>{trailingText}</span>
             </div>
+            {sources && (
+                <div style={{ display: 'flex', gap: 4 }}>
+                    <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>lag</span>
+                    {sources.map(s => <SourceBadge key={s} n={s} />)}
+                </div>
+            )}
         </div>
     )
 }
 
-function IndustryTable({ rows }: { rows: IndustryRow[] }) {
-    const ROW_H = TABLE_ROW_HEIGHT
-    const BORDER = TABLE_BORDER
-    const hs: React.CSSProperties = {
-        fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)',
-        color: '#2e2a41', whiteSpace: 'nowrap',
-    }
+function GeoMarketsTable({ clusters }: { clusters: GeoClusterRow[] }) {
+    const COL_PRIORITY = 80
+    const COL_CLUSTER = 180
+    const COL_EFFORT = 180
     return (
-        <div style={{ backgroundColor: '#fbfaff', borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff' }}>
-            <div style={{ display: 'flex', height: ROW_H, alignItems: 'center', borderBottom: BORDER }}>
-                <div style={{ width: 48, flexShrink: 0, padding: '0 16px' }}><span style={hs}>#</span></div>
-                <div style={{ flex: '1 1 0', minWidth: 200, padding: '0 16px' }}><span style={hs}>Vertical</span></div>
-                <div style={{ width: 100, flexShrink: 0, padding: '0 16px' }}><span style={hs}>Verdict</span></div>
-                <div style={{ flex: '1 1 0', minWidth: 180, padding: '0 16px' }}><span style={hs}>Reason</span></div>
+        <div style={{
+            borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff',
+            backgroundColor: '#ffffff',
+        }}>
+            <div style={{
+                display: 'flex', borderBottom: '1px solid #F4F2FF',
+                backgroundColor: '#fbfaff', height: 56, alignItems: 'center',
+            }}>
+                <span style={{ width: COL_PRIORITY, flexShrink: 0, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Priority</span>
+                <span style={{ width: COL_CLUSTER, flexShrink: 0, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Cluster</span>
+                <span style={{ flex: 1, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Why now</span>
+                <span style={{ flex: 1, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Dated hook</span>
+                <span style={{ width: COL_EFFORT, flexShrink: 0, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Effort</span>
             </div>
-            {rows.map(row => {
-                const sel = row.verdict === 'Selected'
-                return (
-                    <div key={row.rank} style={{ display: 'flex', height: ROW_H, alignItems: 'center', borderBottom: BORDER }}>
-                        <div style={{ width: 48, flexShrink: 0, padding: '0 16px' }}>
-                            <span style={{ fontSize: 13, color: '#7e7c8b' }}>{row.rank}</span>
-                        </div>
-                        <div style={{ flex: '1 1 0', minWidth: 200, padding: '0 16px' }}>
-                            <span style={{ fontSize: 13, color: '#2e2a41', fontWeight: 500 }}>{row.vertical}</span>
-                        </div>
-                        <div style={{ width: 100, flexShrink: 0, padding: '0 16px' }}>
-                            <span style={{
-                                display: 'inline-flex', alignItems: 'center', height: 20,
-                                padding: '0 6px', borderRadius: 4, fontSize: 11,
-                                backgroundColor: sel ? 'rgba(65,219,182,0.1)' : '#f4f2ff',
-                                color: sel ? '#2e2a41' : '#7e7c8b',
-                            }}>
-                                {row.verdict}
+            {clusters.map((row, i) => (
+                <div key={row.priority} style={{
+                    display: 'flex',
+                    borderBottom: i < clusters.length - 1 ? '1px solid #F4F2FF' : 'none',
+                    minHeight: 56, alignItems: 'flex-start',
+                }}>
+                    <span style={{ width: COL_PRIORITY, flexShrink: 0, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', fontWeight: 500, lineHeight: 'var(--text-body-content-lh)' }}>
+                        {row.priority}
+                    </span>
+                    <span style={{ width: COL_CLUSTER, flexShrink: 0, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', fontWeight: 500, lineHeight: 'var(--text-body-content-lh)' }}>
+                        {row.cluster}
+                    </span>
+                    <span style={{ flex: 1, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                        {renderWithSources(row.whyNow)}
+                    </span>
+                    <span style={{ flex: 1, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                        {renderWithSources(row.datedHook)}
+                    </span>
+                    <span style={{ width: COL_EFFORT, flexShrink: 0, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', fontWeight: 500, lineHeight: 'var(--text-body-content-lh)' }}>
+                        {row.effort}
+                    </span>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+function GeographyContent({ geo }: { geo: GeographyData }) {
+    const watchlistProp = geo.properties.find(p => p.label.startsWith('Watchlist'))
+    const otherProps = geo.properties.filter(p => !p.label.startsWith('Watchlist'))
+    const allProps: PropertyRow[] = watchlistProp
+        ? [...otherProps, { ...watchlistProp, value: '__WATCHLIST__' }]
+        : otherProps
+
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <p style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#7e7c8b', margin: 0 }}>
+                {geo.oneLiner}
+            </p>
+            <SummaryPair
+                leftLabel="Markets"
+                leftValue={String(geo.marketCount)}
+                rightLabel="Client constraint"
+                rightValue={geo.clientConstraint}
+            />
+            <div style={{
+                borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff',
+                backgroundColor: '#ffffff',
+            }}>
+                {allProps.map((row, i) => (
+                    <div key={row.label} style={{
+                        display: 'flex',
+                        borderBottom: i < allProps.length - 1 ? '1px solid #F4F2FF' : 'none',
+                        minHeight: 56,
+                    }}>
+                        <div style={{
+                            width: 200, flexShrink: 0, padding: '18px 20px',
+                            borderRight: '1px solid #F4F2FF',
+                            backgroundColor: '#fbfaff',
+                        }}>
+                            <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 400, lineHeight: 'var(--text-caption-lg-lh)' }}>
+                                {row.label}
                             </span>
                         </div>
-                        <div style={{ flex: '1 1 0', minWidth: 180, padding: '0 16px', overflow: 'hidden' }}>
-                            <span style={{ fontSize: 13, color: '#7e7c8b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
-                                {row.reason}
-                            </span>
+                        <div style={{ flex: 1, padding: '18px 20px' }}>
+                            {row.value === '__WATCHLIST__' && watchlistProp ? (
+                                <GeoWatchlistRow
+                                    countries={geo.watchlistCountries}
+                                    trailingText=": enter when transposition passes; the same playbook will apply with a 6–12 month"
+                                    sources={watchlistProp.sources}
+                                />
+                            ) : (
+                                <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                                    {renderWithSources(typeof row.value === 'string' ? row.value : '')}
+                                    {row.sources?.map(s => (
+                                        <span key={s} style={{ marginLeft: 4 }}><SourceBadge n={s} /></span>
+                                    ))}
+                                </span>
+                            )}
                         </div>
                     </div>
-                )
-            })}
+                ))}
+            </div>
+            <span style={{ fontSize: 15, fontWeight: 600, color: '#2e2a41', lineHeight: '22px' }}>
+                Geographic markets, ranked by priority
+            </span>
+            <GeoMarketsTable clusters={geo.clusters} />
+        </div>
+    )
+}
+
+// ─── Industry targets table ─────────────────────────────────────────────────
+
+function IndustryTable({ data, oneLiner }: { data: IndustryData; oneLiner: string }) {
+    const HEADER_STYLE: React.CSSProperties = {
+        fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500,
+        lineHeight: 'var(--text-caption-lg-lh)', padding: '0 20px',
+    }
+    const CELL_STYLE: React.CSSProperties = {
+        fontSize: 'var(--text-body-content-size)', color: '#2e2a41',
+        lineHeight: 'var(--text-body-content-lh)', padding: '18px 20px',
+    }
+    const C_INDUSTRY:  React.CSSProperties = { flex: '3 1 0%', minWidth: 140 }
+    const C_REG:       React.CSSProperties = { flex: '2 1 0%', minWidth: 80 }
+    const C_COMP:      React.CSSProperties = { flex: '1.2 1 0%', minWidth: 70 }
+    const C_PAIN:      React.CSSProperties = { flex: '2.5 1 0%', minWidth: 100 }
+    const C_BUDGET:    React.CSSProperties = { flex: '1 1 0%', minWidth: 60 }
+    const C_TECH:      React.CSSProperties = { flex: '1.2 1 0%', minWidth: 60 }
+    const C_GROWTH:    React.CSSProperties = { flex: '1 1 0%', minWidth: 50 }
+    const C_VERDICT:   React.CSSProperties = { flex: '2.5 1 0%', minWidth: 80 }
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <p style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#7e7c8b', margin: 0 }}>
+                {oneLiner}
+            </p>
+
+            {/* ── Summary property table (label column highlighted) ── */}
+            <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff', backgroundColor: '#ffffff' }}>
+                {/* Selected row */}
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', minHeight: 56 }}>
+                    <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', borderRight: '1px solid #F4F2FF', backgroundColor: '#fbfaff' }}>
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', lineHeight: 'var(--text-caption-lg-lh)' }}>Selected</span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {data.selected.map(s => (
+                            <div key={s.name} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <span style={{ color: '#7b61ff', display: 'flex' }}><Icon name={s.icon} size={20} /></span>
+                                <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)', fontWeight: 500 }}>{s.name}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {/* Selection basis row */}
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', minHeight: 56 }}>
+                    <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', borderRight: '1px solid #F4F2FF', backgroundColor: '#fbfaff' }}>
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', lineHeight: 'var(--text-caption-lg-lh)' }}>Selection basis</span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px' }}>
+                        <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                            {data.selectionBasis}
+                            {data.selectionBasisSources.map(s => <span key={s} style={{ marginLeft: 4 }}><SourceBadge n={s} /></span>)}
+                        </span>
+                    </div>
+                </div>
+                {/* Strongest external driver row */}
+                <div style={{ display: 'flex', minHeight: 56 }}>
+                    <div style={{ width: 200, flexShrink: 0, padding: '18px 20px', borderRight: '1px solid #F4F2FF', backgroundColor: '#fbfaff' }}>
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', lineHeight: 'var(--text-caption-lg-lh)' }}>Strongest external driver</span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px' }}>
+                        <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                            {data.strongestDriver}
+                            {data.strongestDriverSources.map(s => <span key={s} style={{ marginLeft: 4 }}><SourceBadge n={s} /></span>)}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {/* ── Full ranked table (header row highlighted) ── */}
+            <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff', backgroundColor: '#ffffff' }}>
+                <div style={{ display: 'flex', borderBottom: '1px solid #F4F2FF', backgroundColor: '#fbfaff', height: 56, alignItems: 'center' }}>
+                    <span style={{ ...HEADER_STYLE, ...C_INDUSTRY }}>Candidate industry</span>
+                    <span style={{ ...HEADER_STYLE, ...C_REG }}>Regulatory</span>
+                    <span style={{ ...HEADER_STYLE, ...C_COMP }}>Competitive</span>
+                    <span style={{ ...HEADER_STYLE, ...C_PAIN }}>Operational pain</span>
+                    <span style={{ ...HEADER_STYLE, ...C_BUDGET }}>Budget</span>
+                    <span style={{ ...HEADER_STYLE, ...C_TECH }}>Tech maturity</span>
+                    <span style={{ ...HEADER_STYLE, ...C_GROWTH }}>Growth</span>
+                    <span style={{ ...HEADER_STYLE, ...C_VERDICT }}>Verdict</span>
+                </div>
+                {(() => {
+                    const selected = data.rows.filter(r => !r.verdict.startsWith('Cut'))
+                    const cut = data.rows.filter(r => r.verdict.startsWith('Cut'))
+                    const allGrouped = [...selected, ...cut]
+
+                    return allGrouped.map((row, i) => {
+                        const isCut = row.verdict.startsWith('Cut')
+                        const showDivider = i === selected.length && cut.length > 0
+                        return (
+                            <Fragment key={row.vertical}>
+                                {showDivider && (
+                                    <div style={{
+                                        display: 'flex', alignItems: 'center', gap: 8,
+                                        height: 36, padding: '0 20px',
+                                        backgroundColor: '#fbfaff', borderBottom: '1px solid #F4F2FF',
+                                    }}>
+                                        <span style={{ fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500 }}>Cut</span>
+                                        <span style={{ fontSize: 'var(--text-caption-md-size)', color: '#7e7c8b' }}>{cut.length} verticals</span>
+                                    </div>
+                                )}
+                                <div style={{
+                                    display: 'flex', borderBottom: i < allGrouped.length - 1 ? '1px solid #F4F2FF' : 'none',
+                                    minHeight: 56, alignItems: 'flex-start',
+                                }}>
+                                    <div style={{ ...C_INDUSTRY, padding: '18px 20px', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                                        <span style={{ color: isCut ? '#c7bfe9' : '#7b61ff', display: 'flex', flexShrink: 0, marginTop: 1 }}><Icon name={row.icon} size={20} /></span>
+                                        <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)', fontWeight: 500 }}>{row.vertical}</span>
+                                    </div>
+                                    <span style={{ ...CELL_STYLE, ...C_REG }}>{renderWithSources(row.regulatory)}</span>
+                                    <span style={{ ...CELL_STYLE, ...C_COMP }}>{row.competitive}</span>
+                                    <span style={{ ...CELL_STYLE, ...C_PAIN }}>{renderWithSources(row.operationalPain)}</span>
+                                    <span style={{ ...CELL_STYLE, ...C_BUDGET }}>{row.budget}</span>
+                                    <span style={{ ...CELL_STYLE, ...C_TECH }}>{row.techMaturity}</span>
+                                    <span style={{ ...CELL_STYLE, ...C_GROWTH }}>{row.growth}</span>
+                                    <span style={{ ...CELL_STYLE, ...C_VERDICT, fontWeight: isCut ? 400 : 500, color: isCut ? '#7e7c8b' : '#2e2a41' }}>{row.verdict}</span>
+                                </div>
+                            </Fragment>
+                        )
+                    })
+                })()}
+            </div>
         </div>
     )
 }
@@ -532,7 +758,7 @@ function AccountSignalCell({ account }: { account: TargetAccountRow }) {
                     <Icon name={copied ? 'check' : 'content_copy'} size={16} />
                 </button>
             </div>
-            <p style={{ fontSize: 13, lineHeight: '20px', color: '#2e2a41', margin: 0 }}>
+            <p style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#2e2a41', margin: 0 }}>
                 {account.thesis}
             </p>
         </div>
@@ -617,7 +843,7 @@ function MessageCard({ msg }: { msg: OutreachMessage }) {
                     {copied ? 'Copied' : 'Copy'}
                 </button>
             </div>
-            <p style={{ fontSize: 14, lineHeight: '22px', color: '#2e2a41', margin: 0 }}>{msg.text}</p>
+            <p style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#2e2a41', margin: 0 }}>{msg.text}</p>
             <span style={{ fontSize: 11, color: '#7e7c8b' }}>{msg.charCount} / {msg.charLimit} chars</span>
         </div>
     )
@@ -679,9 +905,136 @@ function NextStepsContent({ steps }: { steps: string[] }) {
     return (
         <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {steps.map((step, i) => (
-                <li key={i} style={{ fontSize: 14, lineHeight: '22px', color: '#2e2a41' }}>{step}</li>
+                <li key={i} style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#2e2a41' }}>{step}</li>
             ))}
         </ol>
+    )
+}
+
+// ─── Property table (Figma two-column layout) ─────────────────────────────
+
+function SourceBadge({ n }: { n: number }) {
+    return (
+        <span style={{
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            minWidth: 13, height: 16, padding: '0 4px', borderRadius: 4,
+            fontSize: 10, fontWeight: 600, color: '#7b61ff', backgroundColor: '#f4f2ff',
+        }}>
+            {n}
+        </span>
+    )
+}
+
+function renderWithSources(text: string) {
+    const parts = text.split(/(\[\d+\])/)
+    if (parts.length === 1) return text
+    return parts.map((part, i) => {
+        const m = part.match(/^\[(\d+)\]$/)
+        if (m) return <SourceBadge key={i} n={Number(m[1])} />
+        return part ? <span key={i}>{part}</span> : null
+    })
+}
+
+function PropertyTable({ rows }: { rows: PropertyRow[] }) {
+    return (
+        <div style={{
+            borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff',
+            backgroundColor: '#ffffff',
+        }}>
+            {rows.map((row, i) => (
+                <div key={row.label} style={{
+                    display: 'flex',
+                    borderBottom: i < rows.length - 1 ? '1px solid #F4F2FF' : 'none',
+                    minHeight: 56,
+                }}>
+                    <div style={{
+                        width: 200, flexShrink: 0, padding: '18px 20px',
+                        borderRight: '1px solid #F4F2FF',
+                        backgroundColor: '#fbfaff',
+                    }}>
+                        <span style={{
+                            fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 400,
+                            lineHeight: 'var(--text-caption-lg-lh)', whiteSpace: 'pre-line',
+                        }}>
+                            {row.label}
+                        </span>
+                    </div>
+                    <div style={{ flex: 1, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        {Array.isArray(row.value) ? (
+                            row.value.map((line, j) => (
+                                <span key={j} style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                                    {renderWithSources(line)}
+                                </span>
+                            ))
+                        ) : (
+                            <span style={{ fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                                {renderWithSources(row.value)}
+                                {row.sources?.map(s => (
+                                    <span key={s} style={{ marginLeft: 4 }}><SourceBadge n={s} /></span>
+                                ))}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+function SummaryPair({ leftLabel, leftValue, rightLabel, rightValue }: {
+    leftLabel: string; leftValue: string; rightLabel: string; rightValue: string
+}) {
+    const cardStyle: React.CSSProperties = {
+        flex: 1, padding: '12px 16px', backgroundColor: '#fbfaff',
+        borderRadius: 8, border: '1px solid #e9e5ff',
+        display: 'flex', flexDirection: 'column', gap: 4,
+    }
+    return (
+        <div style={{ display: 'flex', gap: 16 }}>
+            <div style={cardStyle}>
+                <span style={{ fontSize: 12, color: '#7e7c8b', fontWeight: 400 }}>{leftLabel}</span>
+                <span style={{ fontSize: 15, fontWeight: 700, lineHeight: '22px', color: '#2e2a41' }}>{leftValue}</span>
+            </div>
+            <div style={cardStyle}>
+                <span style={{ fontSize: 12, color: '#7e7c8b', fontWeight: 400 }}>{rightLabel}</span>
+                <span style={{ fontSize: 15, fontWeight: 700, lineHeight: '22px', color: '#2e2a41' }}>{rightValue}</span>
+            </div>
+        </div>
+    )
+}
+
+function CompetitiveTable({ rows, productName }: { rows: CompetitorRow[]; productName: string }) {
+    return (
+        <div style={{
+            borderRadius: 8, overflow: 'hidden', border: '1px solid #e9e5ff',
+            backgroundColor: '#ffffff',
+        }}>
+            <div style={{
+                display: 'flex', borderBottom: '1px solid #F4F2FF',
+                backgroundColor: '#fbfaff', height: 56, alignItems: 'center',
+            }}>
+                <span style={{ width: 200, flexShrink: 0, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Tier</span>
+                <span style={{ width: 260, flexShrink: 0, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Players</span>
+                <span style={{ flex: 1, padding: '0 20px', fontSize: 'var(--text-caption-lg-size)', color: '#7e7c8b', fontWeight: 500, lineHeight: 'var(--text-caption-lg-lh)' }}>Position vs {productName}</span>
+            </div>
+            {rows.map((row, i) => (
+                <div key={row.tier} style={{
+                    display: 'flex',
+                    borderBottom: i < rows.length - 1 ? '1px solid #F4F2FF' : 'none',
+                    minHeight: 56, alignItems: 'flex-start',
+                }}>
+                    <span style={{ width: 200, flexShrink: 0, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', fontWeight: 500, lineHeight: 'var(--text-body-content-lh)' }}>
+                        {row.tier}
+                    </span>
+                    <span style={{ width: 260, flexShrink: 0, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                        {row.players}
+                    </span>
+                    <span style={{ flex: 1, padding: '18px 20px', fontSize: 'var(--text-body-content-size)', color: '#2e2a41', lineHeight: 'var(--text-body-content-lh)' }}>
+                        {row.position}
+                    </span>
+                </div>
+            ))}
+        </div>
     )
 }
 
@@ -730,9 +1083,10 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
         if (!scrollParent) return
 
         function handleScroll() {
-            if (cardsRef.current) {
+            if (cardsRef.current && scrollParent) {
                 const rect = cardsRef.current.getBoundingClientRect()
-                setShowStickyNav(rect.bottom < 0)
+                const mainRect = scrollParent.getBoundingClientRect()
+                setShowStickyNav(rect.bottom < mainRect.top + 10)
             }
 
             const refs = sectionRefs.current
@@ -764,9 +1118,9 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
         )
     }
 
-    const { meta, sections, industries, targetAccounts, cadences, nextSteps, executiveSummary } = data
+    const { meta, sections, industries, targetAccounts, cadences, nextSteps, executiveSummary, headline, productCompetitive, segmentProperties, geography } = data
 
-    const mainSections = sections.filter(s => s.key !== 'nextsteps')
+    const mainSections = sections
 
     function scrollToSection(key: string) {
         const el = sectionRefs.current[key]
@@ -775,12 +1129,29 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
 
     function getSectionContent(key: string) {
         switch (key) {
-            case 'summary':    return <ExecutiveSummaryContent paragraphs={executiveSummary} />
-            case 'product':    return <p style={{ fontSize: 14, lineHeight: '22px', color: '#2e2a41', margin: 0 }}>{sections.find(s => s.key === 'product')?.oneLiner}</p>
-            case 'geography':  return <GeographyContent />
-            case 'segment':    return <p style={{ fontSize: 14, lineHeight: '22px', color: '#2e2a41', margin: 0 }}>{sections.find(s => s.key === 'segment')?.oneLiner}</p>
-            case 'industries': return <IndustryTable rows={industries} />
-            case 'icp':        return <p style={{ fontSize: 14, lineHeight: '22px', color: '#2e2a41', margin: 0 }}>{sections.find(s => s.key === 'icp')?.oneLiner}</p>
+            case 'summary':    return <ExecutiveSummaryContent headline={headline} paragraphs={executiveSummary} />
+            case 'product':    return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                    <p style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#7e7c8b', margin: 0 }}>{sections.find(s => s.key === 'product')?.oneLiner}</p>
+                    <PropertyTable rows={productCompetitive.properties} />
+                    <SummaryPair
+                        leftLabel="Estimated ACV"
+                        leftValue={productCompetitive.estimatedAcv}
+                        rightLabel="Switching cost"
+                        rightValue={productCompetitive.switchingCost}
+                    />
+                    <CompetitiveTable rows={productCompetitive.competitors} productName={meta.companyName} />
+                </div>
+            )
+            case 'geography':  return <GeographyContent geo={geography} />
+            case 'segment':    return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <p style={{ fontSize: 'var(--text-body-default-size)', lineHeight: 'var(--text-body-default-lh)', color: '#7e7c8b', margin: 0 }}>{sections.find(s => s.key === 'segment')?.oneLiner}</p>
+                    <PropertyTable rows={segmentProperties} />
+                </div>
+            )
+            case 'industries': return <IndustryTable data={industries} oneLiner={sections.find(s => s.key === 'industries')?.oneLiner ?? ''} />
+            case 'icp':        return <ICPContent oneLiner={sections.find(s => s.key === 'icp')?.oneLiner ?? ''} />
             case 'accounts':   return <TargetAccountsTable accounts={targetAccounts} />
             case 'cadences':   return <OutreachCadencesContent cadences={cadences} />
             case 'nextsteps':  return <NextStepsContent steps={nextSteps} />
@@ -797,6 +1168,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
         icp: 'ICP',
         accounts: 'Accounts & Signals',
         cadences: 'Outreach',
+        nextsteps: 'Next steps',
     }
 
     const navPillStyle = (active: boolean): React.CSSProperties => ({
@@ -885,35 +1257,28 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
                 </div>
             </div>
 
-            {/* ── Cards grid (2 col) + Next Steps (third column, not sticky) ── */}
-            <div ref={cardsRef} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                <div style={{
-                    flex: 1, minWidth: 0,
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(2, 1fr)',
-                    gap: 12,
-                }}>
-                    <div onClick={() => scrollToSection('summary')} style={{ cursor: 'pointer' }}><ExecSummaryCard meta={meta} summary={executiveSummary} /></div>
-                    <div onClick={() => scrollToSection('product')} style={{ cursor: 'pointer' }}><ProductCard /></div>
-                    <div onClick={() => scrollToSection('geography')} style={{ cursor: 'pointer' }}><GeographyCard /></div>
-                    <div onClick={() => scrollToSection('segment')} style={{ cursor: 'pointer' }}><SegmentCard /></div>
-                    <div onClick={() => scrollToSection('industries')} style={{ cursor: 'pointer' }}><IndustryTargetsCard industries={industries} /></div>
-                    <div onClick={() => scrollToSection('icp')} style={{ cursor: 'pointer' }}><ICPMapCard /></div>
-                    <div onClick={() => scrollToSection('accounts')} style={{ cursor: 'pointer' }}><TargetAccountsSignalsCard accounts={targetAccounts} /></div>
-                    <div onClick={() => scrollToSection('cadences')} style={{ cursor: 'pointer' }}><OutreachCadencesCard cadences={cadences} /></div>
-                </div>
-                <div style={{ width: 384, flexShrink: 0 }}>
-                    <NextStepsPanel steps={nextSteps} />
-                </div>
+            {/* ── Cards grid (3 col → 2 col on narrow screens) ── */}
+            <div ref={cardsRef} style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gap: 12,
+            }}>
+                <ExecSummaryCard meta={meta} summary={executiveSummary} onClick={() => scrollToSection('summary')} />
+                <ProductCard onClick={() => scrollToSection('product')} />
+                <GeographyCard geo={geography} onClick={() => scrollToSection('geography')} />
+                <SegmentCard onClick={() => scrollToSection('segment')} />
+                <IndustryTargetsCard industries={industries} onClick={() => scrollToSection('industries')} />
+                <ICPMapCard onClick={() => scrollToSection('icp')} />
+                <TargetAccountsSignalsCard accounts={targetAccounts} onClick={() => scrollToSection('accounts')} />
+                <OutreachCadencesCard cadences={cadences} onClick={() => scrollToSection('cadences')} />
             </div>
 
-            {/* ── Sticky section nav (scroll-nav from Figma) ── */}
+            {/* ── Fixed full-width nav (appears on scroll, overlays everything incl. sidebar) ── */}
             <div style={{
-                position: 'sticky', top: 0, zIndex: 20,
+                position: 'fixed', top: 0, left: 16, right: 16, zIndex: 100,
                 backgroundColor: '#ffffff',
+                borderRadius: '0 0 8px 8px',
                 boxShadow: showStickyNav ? '0px 16px 28px rgba(46,30,126,0.12)' : 'none',
-                marginLeft: 'calc(-1 * var(--spacing-m))',
-                marginRight: 'calc(-1 * var(--spacing-xxxl))',
                 paddingLeft: 24,
                 paddingRight: 24,
                 display: 'flex', alignItems: 'center', gap: 8,
@@ -921,7 +1286,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
                 overflowX: 'auto',
                 opacity: showStickyNav ? 1 : 0,
                 pointerEvents: showStickyNav ? 'auto' : 'none',
-                transition: 'opacity 150ms',
+                transition: 'opacity 200ms, box-shadow 200ms',
             }}>
                 {/* Company avatar + name */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, marginRight: 12 }}>
