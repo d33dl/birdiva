@@ -112,6 +112,53 @@ export interface GeographyData {
     watchlistCountries: { code: string; name: string }[]
 }
 
+export interface BuyingSignal {
+    id: string
+    signal: string
+    type: string
+    whyPredicts: string
+    whereResearched: string
+    strength: 'Direct' | 'Indirect'
+}
+
+export interface BuyingSignalsData {
+    oneLiner: string
+    signals: BuyingSignal[]
+}
+
+export interface ScoringCriterion {
+    criterion: string
+    score: string
+    weight: number
+    evidence: string
+}
+
+export interface DetailedAccount {
+    name: string
+    initials: string
+    tier: number
+    tierLabel: string
+    type: string
+    compositeFit: number
+    buyingSignals: number
+    contextParagraph: string
+    properties: PropertyRow[]
+    scoringCriteria: ScoringCriterion[]
+}
+
+export interface AccountsSectionData {
+    oneLiner: string
+    atGlanceText: string
+    stats: {
+        researched: number
+        tier1: number
+        tier2: number
+        meanFit: string
+    }
+    methodology: string
+    accounts: DetailedAccount[]
+}
+
 export interface AccountDetail {
     meta: ReportMeta
     sections: ReportSectionDef[]
@@ -124,4 +171,6 @@ export interface AccountDetail {
     productCompetitive: ProductCompetitiveData
     segmentProperties: PropertyRow[]
     geography: GeographyData
+    buyingSignalsData: BuyingSignalsData
+    accountsSectionData: AccountsSectionData
 }

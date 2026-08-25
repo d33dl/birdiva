@@ -13,11 +13,14 @@ import {
 import { CircleFlag } from '@/components/ui/CircleFlag'
 import { getAccountDetail } from '@/lib/mock-data/account-detail'
 import type { AccountVerdict } from '@/types/accounts'
+import { BuyingSignalsSection } from '@/components/account-detail/BuyingSignalsSection'
+import { AccountsSection } from '@/components/account-detail/AccountsSection'
 import type {
     ReportMeta, ReportSectionDef, IndustryRow, IndustryData, TargetAccountRow,
     OutreachCadence, OutreachMessage,
     PropertyRow, CompetitorRow, ProductCompetitiveData,
     GeoClusterRow, GeographyData,
+    BuyingSignalsData, AccountsSectionData,
 } from '@/types/account-detail'
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────
@@ -395,14 +398,27 @@ function ICPMapCard({ onClick }: { onClick?: () => void }) {
     )
 }
 
-function TargetAccountsSignalsCard({ accounts, onClick }: { accounts: TargetAccountRow[]; onClick?: () => void }) {
+function BuyingSignalsCard({ signalCount, onClick }: { signalCount: number; onClick?: () => void }) {
     return (
-        <CardShell number="6" title="Target accounts & buying signals" onClick={onClick}>
-            <CardRow label="Accounts:">
-                <ValueNumber>{accounts.length}</ValueNumber>
+        <CardShell number="6" title="Buying signals" onClick={onClick}>
+            <CardRow label="Signals tracked:">
+                <ValueNumber>{signalCount}</ValueNumber>
             </CardRow>
-            <CardRow label="Signals:">
-                <ValueNumber>2</ValueNumber>
+        </CardShell>
+    )
+}
+
+function AccountsSectionCard({ stats, onClick }: { stats: { researched: number; tier1: number; tier2: number }; onClick?: () => void }) {
+    return (
+        <CardShell number="7" title="Accounts" onClick={onClick}>
+            <CardRow label="Researched:">
+                <ValueNumber>{stats.researched}</ValueNumber>
+            </CardRow>
+            <CardRow label="Tier 1:">
+                <ValueNumber>{stats.tier1}</ValueNumber>
+            </CardRow>
+            <CardRow label="Tier 2:">
+                <ValueNumber>{stats.tier2}</ValueNumber>
             </CardRow>
         </CardShell>
     )
@@ -411,7 +427,7 @@ function TargetAccountsSignalsCard({ accounts, onClick }: { accounts: TargetAcco
 function OutreachCadencesCard({ cadences, onClick }: { cadences: OutreachCadence[]; onClick?: () => void }) {
     const msgCount = cadences.reduce((s, c) => s + c.messages.length, 0)
     return (
-        <CardShell number="7" title="Outreach cadences" onClick={onClick}>
+        <CardShell number="8" title="Outreach cadences" onClick={onClick}>
             <CardRow label="Cadences:">
                 <ValueNumber>{cadences.length}</ValueNumber>
             </CardRow>
@@ -1118,7 +1134,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
         )
     }
 
-    const { meta, sections, industries, targetAccounts, cadences, nextSteps, executiveSummary, headline, productCompetitive, segmentProperties, geography } = data
+    const { meta, sections, industries, targetAccounts, cadences, nextSteps, executiveSummary, headline, productCompetitive, segmentProperties, geography, buyingSignalsData, accountsSectionData } = data
 
     const mainSections = sections
 
@@ -1152,7 +1168,8 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
             )
             case 'industries': return <IndustryTable data={industries} oneLiner={sections.find(s => s.key === 'industries')?.oneLiner ?? ''} />
             case 'icp':        return <ICPContent oneLiner={sections.find(s => s.key === 'icp')?.oneLiner ?? ''} />
-            case 'accounts':   return <TargetAccountsTable accounts={targetAccounts} />
+            case 'signals':    return <BuyingSignalsSection oneLiner={buyingSignalsData.oneLiner} signals={buyingSignalsData.signals} />
+            case 'accounts':   return <AccountsSection data={accountsSectionData} />
             case 'cadences':   return <OutreachCadencesContent cadences={cadences} />
             case 'nextsteps':  return <NextStepsContent steps={nextSteps} />
             default:           return null
@@ -1166,7 +1183,8 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
         segment: 'Segment',
         industries: 'Industry targets',
         icp: 'ICP',
-        accounts: 'Accounts & Signals',
+        signals: 'Buying signals',
+        accounts: 'Accounts',
         cadences: 'Outreach',
         nextsteps: 'Next steps',
     }
@@ -1269,7 +1287,8 @@ export default function AccountDetailPage({ params }: { params: Promise<{ id: st
                 <SegmentCard onClick={() => scrollToSection('segment')} />
                 <IndustryTargetsCard industries={industries} onClick={() => scrollToSection('industries')} />
                 <ICPMapCard onClick={() => scrollToSection('icp')} />
-                <TargetAccountsSignalsCard accounts={targetAccounts} onClick={() => scrollToSection('accounts')} />
+                <BuyingSignalsCard signalCount={buyingSignalsData.signals.length} onClick={() => scrollToSection('signals')} />
+                <AccountsSectionCard stats={accountsSectionData.stats} onClick={() => scrollToSection('accounts')} />
                 <OutreachCadencesCard cadences={cadences} onClick={() => scrollToSection('cadences')} />
             </div>
 
