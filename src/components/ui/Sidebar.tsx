@@ -22,6 +22,8 @@ const COMPANIES: CompanyDef[] = [
 
 export interface SidebarProps {
     activeId?: string
+    /** Which account the sidebar opens in. 'birdiva' is the admin view. */
+    defaultCompany?: CompanyId
     onSelect?: (id: string) => void
     onLogout?: () => void
     onUpgrade?: () => void
@@ -40,15 +42,8 @@ interface NavItem {
 }
 
 const GTM_ITEMS: NavItem[] = [
-    { id: 'product-overview', label: 'Product overview', icon: 'work' },
-    {
-        id: 'target-settings',
-        label: 'Target settings',
-        icon: 'gps_fixed',
-        children: [
-            { id: 'industries', label: 'Industries' },
-        ],
-    },
+    { id: 'gtm-report',        label: 'GTM Report',        icon: 'work' },
+    { id: 'target-settings',   label: 'Target settings',   icon: 'gps_fixed' },
     { id: 'buying-signals',    label: 'Buying signals',    icon: 'cell_tower' },
     { id: 'outreach-cadences', label: 'Outreach cadences', icon: 'mail' },
 ]
@@ -289,6 +284,7 @@ function NavIconButton({ icon, label, active, onClick }: {
 
 export function Sidebar({
     activeId,
+    defaultCompany = 'birdiva',
     onSelect,
     onLogout,
     onUpgrade,
@@ -296,7 +292,7 @@ export function Sidebar({
     userName = 'Fura',
     className = '',
 }: SidebarProps) {
-    const [company, setCompany] = useState<CompanyId>('birdiva')
+    const [company, setCompany] = useState<CompanyId>(defaultCompany)
     const [dropdownOpen, setDropdownOpen] = useState(false)
     const [collapsed, setCollapsed] = useState(false)
     const dropdownRef = useRef<HTMLDivElement>(null)

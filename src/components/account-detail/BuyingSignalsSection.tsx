@@ -1,28 +1,7 @@
 'use client'
 
 import type { BuyingSignal } from '@/types/account-detail'
-
-function SourceBadge({ n }: { n: number }) {
-    return (
-        <span style={{
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            minWidth: 13, height: 16, padding: '0 4px', borderRadius: 4,
-            fontSize: 10, fontWeight: 600, color: '#7b61ff', backgroundColor: '#f4f2ff',
-        }}>
-            {n}
-        </span>
-    )
-}
-
-function renderWithSources(text: string) {
-    const parts = text.split(/(\[\d+\])/)
-    if (parts.length === 1) return text
-    return parts.map((part, i) => {
-        const m = part.match(/^\[(\d+)\]$/)
-        if (m) return <SourceBadge key={i} n={Number(m[1])} />
-        return part ? <span key={i}>{part}</span> : null
-    })
-}
+import { renderWithSources } from './sources'
 
 interface BuyingSignalsSectionProps {
     oneLiner: string

@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { Sidebar } from '@/components/ui/Sidebar'
+import { AppShell } from '@/components/ui/AppShell'
 
 // Automation section layout — wraps all /automation/* pages with the sidebar.
 // activeId is derived from the pathname so the correct nav item is highlighted.
@@ -43,16 +43,8 @@ export default function AutomationLayout({ children }: { children: React.ReactNo
     }
 
     return (
-        <div style={{ display: 'flex', height: '100vh', backgroundColor: '#fbfaff', overflow: 'hidden' }}>
-            <Sidebar
-                activeId={activeId}
-                onSelect={handleSelect}
-                accountType="free"
-                userName="Fura"
-            />
-            <main style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-                {children}
-            </main>
-        </div>
+        <AppShell activeId={activeId} onSelect={handleSelect} accountType="free" userName="Fura">
+            {children}
+        </AppShell>
     )
 }
