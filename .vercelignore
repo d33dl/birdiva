@@ -1,0 +1,11 @@
+# Local reference material and scratch files — not part of the app.
+old/
+*.jpg
+CONTACT_FORM_README.md
+TESTING.md
+debug-storybook.log
+tsconfig.tsbuildinfo
+docker-compose.yml
+
+# NOTE: src/stories/ is deliberately NOT ignored — `npm run build` runs the
+# UI-kit guardrail first, and that check reads the story files.
