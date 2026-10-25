@@ -1,0 +1,55 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { useState } from 'react'
+import { Chip } from '@/components/ui/Chip'
+import { CircleFlag } from '@/components/ui/CircleFlag'
+
+const meta: Meta<typeof Chip> = {
+    title: 'Design System/Chip',
+    component: Chip,
+    parameters: { layout: 'centered' },
+    argTypes: { tone: { control: 'radio', options: ['default', 'accent', 'success'] } },
+    args: { children: 'Financial services', tone: 'default' },
+}
+export default meta
+type Story = StoryObj<typeof Chip>
+
+export const Default: Story = {}
+
+export const Tones: Story = {
+    render: (args) => (
+        <div style={{ display: 'flex', gap: 8 }}>
+            {(['default', 'accent', 'success'] as const).map((tone) => (
+                <Chip key={tone} {...args} tone={tone}>
+                    {tone}
+                </Chip>
+            ))}
+        </div>
+    ),
+}
+
+export const Clickable: Story = {
+    args: {
+        children: 'Mid-market · Central & Eastern Europe · 3 industries',
+        onClick: () => {},
+    },
+}
+
+export const Removable: Story = {
+    render: () => {
+        const [items, setItems] = useState(['pl', 'cz', 'ro'])
+        return (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {items.map((code) => (
+                    <Chip
+                        key={code}
+                        leading={<CircleFlag code={code} size="xs" />}
+                        onRemove={() => setItems((prev) => prev.filter((c) => c !== code))}
+                    >
+                        {code.toUpperCase()}
+                    </Chip>
+                ))}
+                {items.length === 0 && <span style={{ color: '#7e7c8b' }}>All removed</span>}
+            </div>
+        )
+    },
+}

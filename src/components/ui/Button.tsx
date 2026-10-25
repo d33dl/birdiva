@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes } from 'react'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'inverted' | 'success'
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'inverted' | 'success' | 'ghost'
 export type ButtonSize = 'md' | 'sm'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -20,6 +20,8 @@ const variantClasses: Record<ButtonVariant, string> = {
         'bg-[var(--color-btn-inverted)] text-[var(--color-brand)] hover:bg-[var(--color-btn-inverted-hover)] shadow-[var(--shadow-sm)] disabled:opacity-50',
     success:
         'bg-[var(--color-btn-success)] text-[var(--color-text-inverted)] hover:opacity-90 disabled:opacity-50',
+    ghost:
+        'bg-transparent text-[var(--color-brand)] underline hover:bg-[var(--color-btn-tertiary)] disabled:opacity-50',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

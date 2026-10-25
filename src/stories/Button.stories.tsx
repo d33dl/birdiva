@@ -9,7 +9,7 @@ const meta: Meta<typeof Button> = {
     argTypes: {
         variant: {
             control: 'select',
-            options: ['primary', 'secondary', 'tertiary', 'inverted', 'success'],
+            options: ['primary', 'secondary', 'tertiary', 'inverted', 'success', 'ghost'],
         },
         size: {
             control: 'radio',

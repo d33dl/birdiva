@@ -22,7 +22,14 @@ export const Pro: Story = {
 }
 
 export const WithActiveItem: Story = {
-    render: () => <Sidebar accountType="pro" userName="Fura" activeId="product-overview" />,
+    render: () => <Sidebar accountType="pro" userName="Fura" activeId="target-accounts" />,
+}
+
+/** Client account: GTM nav (GTM Report, Target settings, …) instead of the admin Account book. */
+export const ClientAccount: Story = {
+    render: () => (
+        <Sidebar accountType="free" userName="Fura" defaultCompany="vispera" activeId="gtm-report" />
+    ),
 }
 
 

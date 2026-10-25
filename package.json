@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-ui-kit.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "storybook": "storybook dev -p 6006",
@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:storybook": "vitest run --project storybook",
-    "test:watch": "vitest --project unit"
+    "test:watch": "vitest --project unit",
+    "check:ui-kit": "node scripts/check-ui-kit.mjs"
   },
   "dependencies": {
     "@prisma/client": "^7.5.0",
