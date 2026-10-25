@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 const SITE_URL = 'https://birdiva.com'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ['', '/product', '/service', '/clients', '/pricing', '/contact']
+  const pages = ['', '/product', '/service', '/clients', '/pricing', '/contact', '/terms', '/privacy']
 
   return pages.map((path) => ({
     url: `${SITE_URL}${path}`,

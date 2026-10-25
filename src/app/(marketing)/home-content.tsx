@@ -1,10 +1,9 @@
 'use client'
 
-import Link from 'next/link'
-import { Button } from '@/components/ui/Button'
-import { StatCard } from '@/components/ui/StatCard'
 import { SectionEyebrow, FooterCTA } from '@/components/marketing/shared'
 import { LiquidGradient } from '@/components/marketing/LiquidGradient'
+import { ClientMarquee } from '@/components/ui/ClientMarquee'
+import { DeckDropzone } from '@/components/onboarding/DeckDropzone'
 
 export function HomeContent() {
   return (
@@ -13,35 +12,25 @@ export function HomeContent() {
       <section className="landing-hero">
         <LiquidGradient scheme="purple" />
 
-        <div className="landing-hero-inner">
-          <h1 className="landing-hero-title">
-            From pitch deck to a scalable sales motion
-          </h1>
+        <div className="landing-hero-inner landing-hero-inner--split">
+          <div className="landing-hero-copy">
+            <h1 className="landing-hero-title">
+              From pitch deck to a scalable sales motion
+            </h1>
 
-          <p className="landing-hero-desc">
-            AI-powered research paired with senior reps. From pitch deck to repeatable pipeline in weeks, not quarters.
-          </p>
-          <div className="landing-hero-actions">
-            <Link href="/contact">
-              <Button variant="primary">Book a strategy call &rarr;</Button>
-            </Link>
-            <Link href="/product">
-              <Button variant="secondary">See the product</Button>
-            </Link>
+            <p className="landing-hero-desc landing-hero-desc--no-mb">
+              AI-powered research paired with senior reps. From pitch deck to repeatable pipeline in weeks, not quarters.
+            </p>
+          </div>
+
+          <div className="landing-hero-form">
+            <DeckDropzone />
           </div>
         </div>
       </section>
 
       {/* Client marquee */}
-      <div className="landing-marquee-track">
-        <div className="animate-landing-marquee flex gap-12 items-center" style={{ width: 'max-content', whiteSpace: 'nowrap' as const }}>
-          {[...CLIENTS, ...CLIENTS].map((c, i) => (
-            <span key={`${c.name}-${i}`} className="landing-marquee-item">
-              {c.logo ? <img src={c.logo} alt={c.name} className="landing-marquee-logo" /> : c.name}
-            </span>
-          ))}
-        </div>
-      </div>
+      <ClientMarquee />
 
       {/* Two Paths */}
       <section className="landing-section" style={{ padding: '100px 32px 120px', background: '#fff' }}>
@@ -117,26 +106,6 @@ export function HomeContent() {
   )
 }
 
-const CLIENTS: { name: string; logo?: string }[] = [
-  { name: 'Nebius EU', logo: '/clientlogos/nebiuseu@2x.png' },
-  { name: 'Nebius US', logo: '/clientlogos/nebiusus@2x.png' },
-  { name: 'Nebius LATAM', logo: '/clientlogos/nebiuslatam@2x.png' },
-  { name: 'ABBYY', logo: '/clientlogos/abby@2x.png' },
-  { name: 'Parallel Dots', logo: '/clientlogos/parallel dots@2x.png' },
-  { name: 'Neurolabs', logo: '/clientlogos/neurolabs@2x.png' },
-  { name: 'Vispera', logo: '/clientlogos/vispera@2x.png' },
-  { name: 'Shelvz', logo: '/clientlogos/shelvz@2x.png' },
-  { name: 'Mediatech', logo: '/clientlogos/mediatech@2x.png' },
-  { name: 'MCC Soft', logo: '/clientlogos/mccsoft@2x.png' },
-  { name: 'IDT', logo: '/clientlogos/idt@2x.png' },
-  { name: 'Sibers', logo: '/clientlogos/sibers@2x.png' },
-  { name: 'Palex Group', logo: '/clientlogos/palex@2x.png' },
-  { name: 'BridgeApp', logo: '/clientlogos/bridgeapp@2x.png' },
-  { name: 'Orfi', logo: '/clientlogos/orfi@2x.png' },
-  { name: 'Aenix', logo: '/clientlogos/aenix@2x.png' },
-  { name: 'Palark', logo: '/clientlogos/palark@2x.png' },
-  { name: 'PTV', logo: '/clientlogos/ptv@2x.png' },
-]
 
 const STEPS = [
   { n: '01', h: 'Upload your deck', d: 'AI extracts the signal worth selling.' },

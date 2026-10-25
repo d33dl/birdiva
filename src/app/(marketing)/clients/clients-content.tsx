@@ -10,7 +10,7 @@ const CLIENTS: { name: string; logo?: string }[] = [
   { name: 'Nebius US', logo: '/clientlogos/nebiusus@2x.png' },
   { name: 'Nebius LATAM', logo: '/clientlogos/nebiuslatam@2x.png' },
   { name: 'ABBYY', logo: '/clientlogos/abby@2x.png' },
-  { name: 'Parallel Dots', logo: '/clientlogos/parallel dots@2x.png' },
+  { name: 'Parallel Dots', logo: '/clientlogos/parallel-dots@2x.png' },
   { name: 'Neurolabs', logo: '/clientlogos/neurolabs@2x.png' },
   { name: 'Vispera', logo: '/clientlogos/vispera@2x.png' },
   { name: 'Shelvz', logo: '/clientlogos/shelvz@2x.png' },
@@ -76,7 +76,7 @@ export function ClientsContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 stagger-children">
             <TestimonialCard quote="We'd spent two years trying to build outbound in-house. Birdiva had us in qualified meetings within three weeks — and the playbook was something our own team could actually run." name="VP Growth" role="Nebius EU" logo="/clientlogos/nebiuseu@2x.png" />
             <TestimonialCard quote="What sets them apart is the seniority of the reps. They run a discovery that holds up under scrutiny — by the time the meeting reaches our AEs, the prospect is already in the funnel for real reasons." name="Head of Sales" role="ABBYY" logo="/clientlogos/abby@2x.png" />
-            <TestimonialCard quote="We came in with a deck and walked out with an ICP, a campaign, and a working pipeline. The AI did in days what would have taken our team a quarter." name="Founder" role="Parallel Dots" logo="/clientlogos/parallel dots@2x.png" />
+            <TestimonialCard quote="We came in with a deck and walked out with an ICP, a campaign, and a working pipeline. The AI did in days what would have taken our team a quarter." name="Founder" role="Parallel Dots" logo="/clientlogos/parallel-dots@2x.png" />
             <TestimonialCard quote="Birdiva understood our enterprise motion. They didn't just send leads — they helped us redesign the entire sales process around how the buyers we wanted actually buy." name="CRO" role="Neurolabs" logo="/clientlogos/neurolabs@2x.png" />
           </div>
         </div>

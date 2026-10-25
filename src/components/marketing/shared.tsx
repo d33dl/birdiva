@@ -117,7 +117,7 @@ export function LandingNav() {
 export function LandingFooter() {
   return (
     <footer className="landing-footer">
-      <div className="max-w-[1280px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 mb-12">
+      <div className="max-w-[1280px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
         <div>
           <Link href="/" className="mb-3 inline-block" style={{ textDecoration: 'none' }}>
             <img src="/logo.svg" alt="Birdiva" style={{ width: 86, height: 20, filter: 'brightness(0) invert(1)' }} />
@@ -126,6 +126,7 @@ export function LandingFooter() {
         </div>
         <FooterCol title="Explore" items={[{ label: 'Product', href: '/product' }, { label: 'Service', href: '/service' }, { label: 'Clients', href: '/clients' }, { label: 'Pricing', href: '/pricing' }]} />
         <FooterCol title="Connect" items={[{ label: 'Contact', href: '/contact' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/company/birdiva/' }]} />
+        <FooterCol title="Legal" items={[{ label: 'Terms of Service', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }]} />
       </div>
       <div className="max-w-[1280px] mx-auto flex justify-between items-center pt-5 landing-footer-bottom">
         <span>&copy; 2026 Birdiva. Built for outbound builders.</span>

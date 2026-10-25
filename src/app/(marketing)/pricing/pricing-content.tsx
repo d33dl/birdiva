@@ -5,44 +5,8 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { FooterCTA } from '@/components/marketing/shared'
 import { LiquidGradient } from '@/components/marketing/LiquidGradient'
+import { PLANS } from '@/lib/pricing'
 
-const TIERS = [
-  {
-    tag: 'Self-serve', name: 'Product only', price: '$400', per: '/mo',
-    extra: '+ $150 per booked lead. AI engine, you run outreach.',
-    featured: false,
-    features: ['Full AI GTM engine access', 'Unlimited ICP & account research', 'Personalized message generation', 'LinkedIn campaign launcher', 'You handle the conversations'],
-    cta: 'Get started',
-  },
-  {
-    tag: 'Founder-led', name: 'Starter', price: '$1,900', per: '/mo',
-    extra: 'Retainer + $200–500 per booked lead. SMB & mid-market focus.',
-    featured: false,
-    features: ['Everything in Product Only', 'Dedicated GTM strategist', 'Reps run outreach for you', 'SMB & mid-market lead targeting', 'Weekly campaign optimization', 'Pipeline reporting & coaching'],
-    cta: 'Get started',
-  },
-  {
-    tag: 'Most popular', name: 'Scale', price: '$2,500', per: '/mo',
-    extra: 'Retainer + $200–700 per booked lead. Includes phone pre-qualification.',
-    featured: true,
-    features: ['Everything in Starter', 'Phone-based lead pre-qualification', 'Senior reps run discovery calls', 'Mid-market + enterprise targeting', 'Multi-channel sequencing', 'Sales playbook refinement', 'Bi-weekly strategy reviews'],
-    cta: 'Choose Scale',
-  },
-  {
-    tag: 'High-ACV', name: 'Enterprise', price: '$3,500', per: '/mo',
-    extra: 'Retainer + $400–1,000 per booked lead. High-ACV enterprise targets.',
-    featured: false,
-    features: ['Everything in Scale', 'Enterprise-only lead targeting', 'Account-based research at depth', 'Multi-stakeholder choreography', 'Custom messaging per role', 'Dedicated senior strategist', 'Quarterly business reviews'],
-    cta: 'Talk to enterprise',
-  },
-  {
-    tag: 'End-to-end', name: 'Closer', price: 'Talk to sales', per: '',
-    extra: 'Custom retainer + 3–10% commission on closed deals.',
-    featured: false,
-    features: ['Everything in Enterprise', 'Sales process built 0 → closed deal', 'Senior reps close on commission', 'Hire & onboard your sales team', 'Full GTM operating system', 'Custom commercial playbooks', 'Co-pilot until you scale solo'],
-    cta: 'Book a strategy call',
-  },
-]
 
 export function PricingContent() {
   return (
@@ -61,7 +25,7 @@ export function PricingContent() {
 
       <section className="landing-section" style={{ padding: '24px 32px 80px', background: '#fff', overflow: 'visible' }}>
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-5 stagger-children" style={{ position: 'relative', zIndex: 2 }}>
-          {TIERS.map(t => (
+          {PLANS.map(t => (
             <div
               key={t.name}
               className={`flex flex-col ${t.featured ? 'pricing-featured' : 'glass-card'}`}
