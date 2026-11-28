@@ -73,6 +73,16 @@ export const GENERATION_STAGES: GenerationStage[] = [
 
 export const TOTAL_GENERATION_MS = GENERATION_STAGES.reduce((sum, s) => sum + s.duration, 0)
 
+/** Scripted stages for an in-place regeneration of an existing report. */
+export const REGENERATION_STAGES: GenerationStage[] = [
+    { key: 'read', label: 'Reading your comments', duration: 900 },
+    { key: 'blocks', label: 'Updating the blocks you commented on', duration: 1300 },
+    { key: 'rescore', label: 'Re-scoring accounts and signals', duration: 1100 },
+    { key: 'assemble', label: 'Assembling the new version', duration: 700 },
+]
+
+export const TOTAL_REGENERATION_MS = REGENERATION_STAGES.reduce((sum, s) => sum + s.duration, 0)
+
 /** Human labels for the locked report sections, listed on the paywall. */
 export const LOCKED_SECTION_LABELS = [
     'Product & competitive',
@@ -209,7 +219,9 @@ export function buildPreviewReport(
     source: OnboardingSource | null,
     unlocked = false,
     /** The user's edited summary, if they changed what we read. */
-    summaryOverride?: string
+    summaryOverride?: string,
+    /** Report version — bumped by each regeneration. */
+    version = 1
 ): AccountDetail | null {
     const base = getAccountDetail('a1')
     if (!base) return null
@@ -225,7 +237,7 @@ export function buildPreviewReport(
             ...base.meta,
             companyName: name,
             initials: name.slice(0, 2).toUpperCase(),
-            version: 1,
+            version,
             date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         },
         // The free sections are renumbered 0/1/2 so the preview reads in order.

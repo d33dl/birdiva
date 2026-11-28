@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { DeckSource, OnboardingSource } from './types'
 import { DEFAULT_TARGETING, type TargetSettings } from './targeting'
+import { newCommentId, type CommentAnchor, type ReportComment } from './comments'
 import { buildSummary } from '@/lib/mock-data/onboarding'
 
 /**
@@ -39,6 +40,17 @@ interface OnboardingState {
     unlocked: boolean
     /** Plan id chosen at checkout. */
     plan: string | null
+    /** Review comments waiting to be applied by the next regeneration. */
+    comments: ReportComment[]
+    /**
+     * The comments a regeneration in flight is applying, captured when it was
+     * requested — anything added while it runs stays pending for the next one.
+     */
+    regeneratingCommentIds: string[] | null
+    /** Bumped on every regeneration after the first report. */
+    reportVersion: number
+    /** What the last regeneration applied, for the "regenerated" notice. */
+    lastRegeneration: { version: number; commentCount: number } | null
     /** False until the persisted session has been read back on the client. */
     hydrated: boolean
 
@@ -52,46 +64,57 @@ interface OnboardingState {
     addSupportingDeck: (deck: DeckSource) => void
     removeSupportingDeck: (filename: string) => void
     startGeneration: () => void
+    /** Starts a regeneration of an existing report, applying today's comments. */
+    beginRegeneration: () => void
     markGenerated: () => void
     unlock: (plan: string) => void
+    addComment: (anchor: CommentAnchor, body: string) => string
+    updateComment: (id: string, body: string) => void
+    removeComment: (id: string) => void
+    clearComments: () => void
+    dismissRegenerationNotice: () => void
     markHydrated: () => void
     reset: () => void
+}
+
+/** Everything a new run starts from. Used by both setSource and reset. */
+function freshRun() {
+    return {
+        user: null,
+        prompt: DEFAULT_PROMPT,
+        targeting: DEFAULT_TARGETING,
+        supportingDecks: [] as DeckSource[],
+        generatedWith: null,
+        generatedWithDecks: null,
+        generationStartedAt: null,
+        hasGenerated: false,
+        unlocked: false,
+        plan: null,
+        comments: [] as ReportComment[],
+        regeneratingCommentIds: null as string[] | null,
+        reportVersion: 1,
+        lastRegeneration: null,
+    }
 }
 
 export const useOnboarding = create<OnboardingState>()(
     persist(
         (set) => ({
+            ...freshRun(),
             source: null,
-            user: null,
-            prompt: DEFAULT_PROMPT,
             summary: '',
-            targeting: DEFAULT_TARGETING,
-            supportingDecks: [],
-            generatedWith: null,
-            generatedWithDecks: null,
-            generationStartedAt: null,
-            hasGenerated: false,
-            unlocked: false,
-            plan: null,
             hydrated: false,
 
             // A new deck or link starts a fresh run: nothing from the previous
             // one (sign-in, generated report, subscription) may carry over.
+            // A new deck or link starts a fresh run: nothing from the previous
+            // one (sign-in, generated report, subscription, comments) may carry over.
             setSource: (source) =>
                 set({
+                    ...freshRun(),
                     source,
-                    user: null,
-                    prompt: DEFAULT_PROMPT,
                     // Seeded here so the user can clear the field and keep it clear.
                     summary: buildSummary(source).join('\n\n'),
-                    targeting: DEFAULT_TARGETING,
-                    supportingDecks: [],
-                    generatedWith: null,
-                    generatedWithDecks: null,
-                    generationStartedAt: null,
-                    hasGenerated: false,
-                    unlocked: false,
-                    plan: null,
                 }),
             clearSource: () => set({ source: null }),
             signIn: (user) => set({ user }),
@@ -112,32 +135,54 @@ export const useOnboarding = create<OnboardingState>()(
             // Stamped when generation begins so the run survives a refresh or a
             // detour to another page — progress is derived from this, not local state.
             startGeneration: () => set({ generationStartedAt: Date.now() }),
+            beginRegeneration: () =>
+                set((state) => ({
+                    generationStartedAt: Date.now(),
+                    regeneratingCommentIds: state.comments.map((c) => c.id),
+                })),
 
             // Snapshot the inputs so later edits can be detected as stale.
+            // A regeneration (any run after the first) applies the comments that were
+            // pending when it was requested; the report version moves on.
             markGenerated: () =>
-                set((state) => ({
-                    hasGenerated: true,
-                    generationStartedAt: null,
-                    generatedWith: state.targeting,
-                    generatedWithDecks: state.supportingDecks,
-                })),
-            unlock: (plan) => set({ unlocked: true, plan }),
-            markHydrated: () => set({ hydrated: true }),
-            reset: () =>
-                set({
-                    source: null,
-                    user: null,
-                    prompt: DEFAULT_PROMPT,
-                    summary: '',
-                    targeting: DEFAULT_TARGETING,
-                    supportingDecks: [],
-                    generatedWith: null,
-                    generatedWithDecks: null,
-                    generationStartedAt: null,
-                    hasGenerated: false,
-                    unlocked: false,
-                    plan: null,
+                set((state) => {
+                    const isRegeneration = state.hasGenerated
+                    const applied = new Set(
+                        isRegeneration ? (state.regeneratingCommentIds ?? state.comments.map((c) => c.id)) : []
+                    )
+                    const version = isRegeneration ? state.reportVersion + 1 : state.reportVersion
+                    return {
+                        hasGenerated: true,
+                        generationStartedAt: null,
+                        regeneratingCommentIds: null,
+                        generatedWith: state.targeting,
+                        generatedWithDecks: state.supportingDecks,
+                        reportVersion: version,
+                        comments: state.comments.filter((c) => !applied.has(c.id)),
+                        lastRegeneration: isRegeneration
+                            ? { version, commentCount: applied.size }
+                            : state.lastRegeneration,
+                    }
                 }),
+            unlock: (plan) => set({ unlocked: true, plan }),
+
+            addComment: (anchor, body) => {
+                const id = newCommentId()
+                set((state) => ({
+                    comments: [...state.comments, { ...anchor, id, body: body.trim(), createdAt: Date.now() }],
+                }))
+                return id
+            },
+            updateComment: (id, body) =>
+                set((state) => ({
+                    comments: state.comments.map((c) => (c.id === id ? { ...c, body: body.trim() } : c)),
+                })),
+            removeComment: (id) =>
+                set((state) => ({ comments: state.comments.filter((c) => c.id !== id) })),
+            clearComments: () => set({ comments: [] }),
+            dismissRegenerationNotice: () => set({ lastRegeneration: null }),
+            markHydrated: () => set({ hydrated: true }),
+            reset: () => set({ ...freshRun(), source: null, summary: '' }),
         }),
         {
             name: 'birdiva-onboarding',
@@ -157,6 +202,10 @@ export const useOnboarding = create<OnboardingState>()(
                 hasGenerated,
                 unlocked,
                 plan,
+                comments,
+                regeneratingCommentIds,
+                reportVersion,
+                lastRegeneration,
             }) => ({
                 source,
                 user,
@@ -170,6 +219,10 @@ export const useOnboarding = create<OnboardingState>()(
                 hasGenerated,
                 unlocked,
                 plan,
+                comments,
+                regeneratingCommentIds,
+                reportVersion,
+                lastRegeneration,
             }),
             // Runs on the client once the stored value is read back, so pages can
             // avoid redirecting before they know the real state.

@@ -22,37 +22,51 @@ function stageIndexAt(elapsed: number): number {
     return GENERATION_STAGES.length - 1
 }
 
+/**
+ * The first generation of a report. Regenerations happen in place on the report
+ * itself, so a visit here once a report exists just goes back to it.
+ */
 export function GeneratingContent() {
     const ready = useFlowGuard(['source', 'user'])
     const router = useRouter()
     const source = useOnboarding((s) => s.source)
     const startedAt = useOnboarding((s) => s.generationStartedAt)
+    const hasGenerated = useOnboarding((s) => s.hasGenerated)
     const startGeneration = useOnboarding((s) => s.startGeneration)
     const markGenerated = useOnboarding((s) => s.markGenerated)
 
     const [elapsed, setElapsed] = useState(0)
+    // Set once this page has finished its run. It guards against starting a new
+    // run in the render between markGenerated() and the route change landing.
     const doneRef = useRef(false)
 
-    // Progress is derived from a persisted start time, so a refresh or a detour
-    // to another page resumes the same run instead of restarting it.
     useEffect(() => {
         if (!ready) return
-        if (startedAt === null) {
+        if (hasGenerated) {
+            if (!doneRef.current) router.replace('/get-started/preview')
+            return
+        }
+        if (startedAt === null && !doneRef.current) {
             startGeneration()
             track('generation_started')
         }
-    }, [ready, startedAt, startGeneration])
+    }, [ready, hasGenerated, startedAt, startGeneration, router])
 
     useEffect(() => {
-        if (!ready || startedAt === null) return
+        if (!ready || hasGenerated || startedAt === null) return
+
+        let id: number | undefined
 
         function tick() {
+            if (doneRef.current) return
             const next = Date.now() - (startedAt as number)
             setElapsed(next)
 
-            if (next >= TOTAL_GENERATION_MS && !doneRef.current) {
+            if (next >= TOTAL_GENERATION_MS) {
                 doneRef.current = true
-                window.clearInterval(id)
+                // `id` may not exist yet — the first tick runs before the interval is
+                // created, e.g. when returning after the run should have finished.
+                if (id !== undefined) window.clearInterval(id)
                 markGenerated()
                 track('generation_completed')
                 router.replace('/get-started/preview')
@@ -60,11 +74,13 @@ export function GeneratingContent() {
         }
 
         tick()
-        const id = window.setInterval(tick, TICK_MS)
-        return () => window.clearInterval(id)
-    }, [ready, startedAt, markGenerated, router])
+        if (!doneRef.current) id = window.setInterval(tick, TICK_MS)
+        return () => {
+            if (id !== undefined) window.clearInterval(id)
+        }
+    }, [ready, hasGenerated, startedAt, markGenerated, router])
 
-    if (!ready) return null
+    if (!ready || hasGenerated) return null
 
     const activeIndex = stageIndexAt(elapsed)
     const percent = Math.min(100, Math.round((elapsed / TOTAL_GENERATION_MS) * 100))

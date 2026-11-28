@@ -63,6 +63,7 @@ export function TargetSettingsContent() {
     const generatedWith = useOnboarding((s) => s.generatedWith)
     const generatedWithDecks = useOnboarding((s) => s.generatedWithDecks)
     const unlocked = useOnboarding((s) => s.unlocked)
+    const beginRegeneration = useOnboarding((s) => s.beginRegeneration)
 
     const [deckError, setDeckError] = useState<string | null>(null)
     const [deckNotice, setDeckNotice] = useState<string | null>(null)
@@ -129,8 +130,14 @@ export function TargetSettingsContent() {
 
     function handleRegenerate() {
         if (issues.length > 0) return
-        track('regeneration_requested', { unlocked })
-        router.push(unlocked ? '/get-started/generating' : '/get-started/checkout')
+        track('regeneration_requested', { unlocked, from: 'target_settings' })
+        if (!unlocked) {
+            router.push('/get-started/checkout')
+            return
+        }
+        // Regenerations run in place on the report — start one and go watch it.
+        beginRegeneration()
+        router.push('/get-started/preview')
     }
 
     function handleDecks(files: File[]) {

@@ -2,10 +2,13 @@ import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 
 export type ChipTone = 'default' | 'accent' | 'success'
+export type ChipSize = 'md' | 'sm'
 
 export interface ChipProps {
     children: ReactNode
     tone?: ChipTone
+    /** `sm` is a compact counter-style chip for dense headers. */
+    size?: ChipSize
     /** Renders a leading element, e.g. a <CircleFlag />. */
     leading?: ReactNode
     /** Makes the whole chip actionable — renders as a button. */
@@ -29,6 +32,7 @@ const TONE: Record<ChipTone, { bg: string; fg: string }> = {
 export function Chip({
     children,
     tone = 'default',
+    size = 'md',
     leading,
     trailing,
     onClick,
@@ -42,7 +46,7 @@ export function Chip({
 
     return (
         <Tag
-            className={`ui-chip${onClick ? ' ui-chip--clickable' : ''} ${className}`}
+            className={`ui-chip ui-chip--${size}${onClick ? ' ui-chip--clickable' : ''} ${className}`}
             style={{ backgroundColor: bg, color: fg }}
             onClick={onClick}
             title={title}

@@ -7,7 +7,10 @@ const meta: Meta<typeof Chip> = {
     title: 'Design System/Chip',
     component: Chip,
     parameters: { layout: 'centered' },
-    argTypes: { tone: { control: 'radio', options: ['default', 'accent', 'success'] } },
+    argTypes: {
+        tone: { control: 'radio', options: ['default', 'accent', 'success'] },
+        size: { control: 'radio', options: ['md', 'sm'] },
+    },
     args: { children: 'Financial services', tone: 'default' },
 }
 export default meta
@@ -23,6 +26,16 @@ export const Tones: Story = {
                     {tone}
                 </Chip>
             ))}
+        </div>
+    ),
+}
+
+export const Small: Story = {
+    render: () => (
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <Chip size="sm" tone="accent">3</Chip>
+            <Chip size="sm">Draft</Chip>
+            <Chip size="sm" tone="success">Live</Chip>
         </div>
     ),
 }

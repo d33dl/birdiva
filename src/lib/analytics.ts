@@ -22,6 +22,7 @@ export type AnalyticsEvent =
     | 'regeneration_requested'
     | 'supporting_deck_added'
     | 'flow_reset'
+    | 'report_comment_added'
 
 export interface TrackedEvent {
     event: AnalyticsEvent

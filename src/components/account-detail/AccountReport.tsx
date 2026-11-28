@@ -922,23 +922,31 @@ function CompetitiveTable({ rows, productName }: { rows: CompetitorRow[]; produc
 // ─── Full section wrapper ───────────────────────────────────────────────────
 
 function FullSection({
-    section, children, sectionRef,
+    section, children, sectionRef, layer, meta, showStatus = true,
 }: {
     section: ReportSectionDef
     children: React.ReactNode
     sectionRef: (el: HTMLDivElement | null) => void
+    /** Overlay rendered over the whole block, e.g. review comments. */
+    layer?: React.ReactNode
+    /** Extra header content, e.g. a comment count. */
+    meta?: React.ReactNode
+    showStatus?: boolean
 }) {
     return (
         <div ref={sectionRef} id={`section-${section.key}`} style={{
+            position: 'relative',
             backgroundColor: '#ffffff', borderRadius: 8, padding: 20,
             display: 'flex', flexDirection: 'column', gap: 8,
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <SectionNumber n={section.number} />
                 <span style={{ fontSize: 15, fontWeight: 700, lineHeight: '22px', color: '#2e2a41', flex: 1, fontFamily: '"Google Sans Flex", sans-serif' }}>{section.title}</span>
-                <StatusBadge status={section.status} />
+                {meta}
+                {showStatus && <StatusBadge status={section.status} />}
             </div>
             {children}
+            {layer}
         </div>
     )
 }
@@ -986,6 +994,18 @@ export interface AccountReportProps {
     stickyNav?: boolean
     /** Hides the back arrow when the report is not reached from the accounts list. */
     showBackButton?: boolean
+    /** Overlay for each readable block — used for review comments. */
+    renderSectionLayer?: (section: ReportSectionDef) => React.ReactNode
+    /** Extra header content for each readable block. */
+    renderSectionMeta?: (section: ReportSectionDef) => React.ReactNode
+    /** Page-level message shown under the header. */
+    notice?: React.ReactNode
+    /** Rendered after the report, e.g. a docked review tray. */
+    footer?: React.ReactNode
+    /** Carry / Regenerating badges on each block. */
+    showSectionStatus?: boolean
+    /** The report is being rebuilt in place — blocks dim and stop responding. */
+    busy?: boolean
 }
 
 export function AccountReport({
@@ -997,6 +1017,12 @@ export function AccountReport({
     headerChip,
     stickyNav = true,
     showBackButton = true,
+    renderSectionLayer,
+    renderSectionMeta,
+    notice,
+    footer,
+    showSectionStatus = true,
+    busy = false,
 }: AccountReportProps) {
     const router = useRouter()
 
@@ -1135,6 +1161,10 @@ export function AccountReport({
             display: 'flex', flexDirection: 'column', gap: 12,
             fontFamily: '"Google Sans Flex", sans-serif',
             minHeight: '100%',
+            // Grow to the full report height inside the scrolling <main>. Without this
+            // the root shrinks to the viewport and its content overflows it, which
+            // breaks anything sticky inside the report.
+            flexShrink: 0,
         }}>
             {/* ── Header ── */}
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
@@ -1210,8 +1240,10 @@ export function AccountReport({
                 </div>
             </div>
 
+            {notice}
+
             {/* ── Cards grid (3 col → 2 col on narrow screens) ── */}
-            <div ref={cardsRef} style={{
+            <div ref={cardsRef} className="report-blocks" data-busy={busy} aria-busy={busy} style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
                 gap: 12,
@@ -1245,12 +1277,15 @@ export function AccountReport({
             )}
 
             {/* ── Full sections ── */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="report-blocks" data-busy={busy} aria-busy={busy} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {freeSections.map(section => (
                     <FullSection
                         key={section.key}
                         section={section}
                         sectionRef={setSectionRef(section.key)}
+                        layer={renderSectionLayer?.(section)}
+                        meta={renderSectionMeta?.(section)}
+                        showStatus={showSectionStatus}
                     >
                         {getSectionContent(section.key)}
                     </FullSection>
@@ -1274,6 +1309,8 @@ export function AccountReport({
                     {paywall && <div className="report-paywall-overlay">{paywall}</div>}
                 </div>
             )}
+
+            {footer}
         </div>
     )
 }
