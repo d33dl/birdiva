@@ -4,10 +4,12 @@ import { useEffect, useRef, useCallback, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
-import { Icon } from '@/components/ui/Icon'
+import { NavMenu, NavMenuCard } from '@/components/ui/NavMenu'
+import { ProgressBar } from '@/components/ui/ProgressBar'
 
 const NAV_ITEMS = [
   { href: '/', label: 'Home' },
+  { href: '/solutions', label: 'Solutions' },
   { href: '/product', label: 'Product' },
   { href: '/service', label: 'Service' },
   { href: '/clients', label: 'Clients' },
@@ -19,6 +21,16 @@ export function LandingNav() {
   const pathname = usePathname()
   const navListRef = useRef<HTMLUListElement>(null)
   const lensRef = useRef<HTMLSpanElement>(null)
+  const mobileRowRef = useRef<HTMLElement>(null)
+
+  // The mobile row scrolls sideways; keep the current page's link in view.
+  useEffect(() => {
+    const row = mobileRowRef.current
+    const active = row?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!row || !active) return
+    const rightEdge = active.getBoundingClientRect().right - row.getBoundingClientRect().left + row.scrollLeft
+    row.scrollLeft = Math.max(0, rightEdge - row.clientWidth + 40)
+  }, [pathname])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -58,7 +70,7 @@ export function LandingNav() {
       >
         {/* Top row: logo + desktop nav / mobile CTA */}
         <div className="flex items-center justify-between">
-          <Link href="/" style={{ textDecoration: 'none' }}>
+          <Link href="/" style={{ textDecoration: 'none', flexShrink: 0 }}>
             <img src="/logo.svg" alt="Birdiva" style={{ width: 80, height: 19 }} />
           </Link>
 
@@ -75,18 +87,29 @@ export function LandingNav() {
                   className="flex"
                   onMouseEnter={handleMouseEnter}
                 >
-                  <Link
-                    href={href}
-                    className="nav-glass-tab landing-nav-link"
-                    style={{ color: pathname === href ? 'var(--color-brand)' : 'var(--color-text-primary)' }}
-                  >
-                    {label}
-                  </Link>
+                  {href === '/solutions' ? (
+                    <NavMenu
+                      label={label}
+                      triggerClassName="nav-glass-tab landing-nav-link"
+                      triggerStyle={{ color: pathname === href ? 'var(--color-brand)' : 'var(--color-text-primary)' }}
+                      footer={<SolutionsMenuFooter />}
+                    >
+                      <SolutionsMenuCards />
+                    </NavMenu>
+                  ) : (
+                    <Link
+                      href={href}
+                      className="nav-glass-tab landing-nav-link"
+                      style={{ color: pathname === href ? 'var(--color-brand)' : 'var(--color-text-primary)' }}
+                    >
+                      {label}
+                    </Link>
+                  )}
                 </li>
               ))}
               <span ref={lensRef} className="nav-glass-lens" />
             </ul>
-            <Link href="/contact" className="ml-4" style={{ textDecoration: 'none' }}>
+            <Link href="/contact" className="ml-4 whitespace-nowrap" style={{ textDecoration: 'none', flexShrink: 0 }}>
               <Button variant="primary" size="md">Talk to us</Button>
             </Link>
           </nav>
@@ -97,12 +120,13 @@ export function LandingNav() {
         </div>
 
         {/* Mobile nav links row */}
-        <nav className="md:hidden flex items-center gap-1 mt-2 overflow-x-auto landing-nav-mobile-row" aria-label="Main navigation">
+        <nav ref={mobileRowRef} className="md:hidden flex items-center gap-1 mt-2 overflow-x-auto landing-nav-mobile-row" aria-label="Main navigation">
           {NAV_ITEMS.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               className="landing-nav-link landing-nav-link--mobile"
+              aria-current={pathname === href ? 'page' : undefined}
               style={{ color: pathname === href ? 'var(--color-brand)' : 'var(--color-text-primary)' }}
             >
               {label}
@@ -111,6 +135,64 @@ export function LandingNav() {
         </nav>
       </div>
     </header>
+  )
+}
+
+/* Solutions dropdown — previews of what each section of /solutions covers. */
+function SolutionsMenuCards() {
+  return (
+    <>
+      <NavMenuCard
+        href="/solutions#founders"
+        eyebrow="For founders"
+        title="GTM to first leads"
+        description="No sales team? Generate your go-to-market and launch campaigns automatically."
+        preview={
+          <span className="nav-preview-steps">
+            <PreviewRow label="GTM generated" meta="Done" />
+            <PreviewRow label="LinkedIn campaign" meta="Live" dot="live" accent />
+            <PreviewRow label="First replies" meta="Incoming" dot="muted" />
+          </span>
+        }
+      />
+      <NavMenuCard
+        href="/solutions#agencies"
+        eyebrow="For sales agencies"
+        title="A GTM for every pitch"
+        description="Walk into client meetings with the research done. Billed by generations."
+        preview={
+          <span className="nav-preview-steps">
+            <PreviewRow label="Acme Logistics" meta="GTM ready" />
+            <PreviewRow label="Northwind Health" meta="GTM ready" />
+            <PreviewRow label="Globex Retail" meta="Generating" dot="live" accent />
+            <span style={{ display: 'block', paddingTop: 4 }}>
+              <ProgressBar value={60} label="Generations used this month" />
+            </span>
+          </span>
+        }
+      />
+    </>
+  )
+}
+
+function PreviewRow({ label, meta, dot, accent }: { label: string; meta: string; dot?: 'live' | 'muted'; accent?: boolean }) {
+  return (
+    <span className="nav-preview-row">
+      <span className={['nav-preview-dot', dot ? `nav-preview-dot--${dot}` : ''].join(' ')} />
+      {label}
+      <span className={['nav-preview-row-meta', accent ? 'nav-preview-row-meta--accent' : ''].join(' ')}>{meta}</span>
+    </span>
+  )
+}
+
+function SolutionsMenuFooter() {
+  return (
+    <>
+      <span>One engine — from first leads to every client pitch.</span>
+      <Link href="/solutions" className="nav-menu-all-link">
+        All solutions <span aria-hidden="true">&rarr;</span>
+      </Link>
+    </>
   )
 }
 
@@ -124,7 +206,7 @@ export function LandingFooter() {
           </Link>
           <p className="landing-footer-desc">The sales enablement partner for companies starting their outbound GTM journey.</p>
         </div>
-        <FooterCol title="Explore" items={[{ label: 'Product', href: '/product' }, { label: 'Service', href: '/service' }, { label: 'Clients', href: '/clients' }, { label: 'Pricing', href: '/pricing' }]} />
+        <FooterCol title="Explore" items={[{ label: 'Solutions', href: '/solutions' }, { label: 'Product', href: '/product' }, { label: 'Service', href: '/service' }, { label: 'Clients', href: '/clients' }, { label: 'Pricing', href: '/pricing' }]} />
         <FooterCol title="Connect" items={[{ label: 'Contact', href: '/contact' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/company/birdiva/' }]} />
         <FooterCol title="Legal" items={[{ label: 'Terms of Service', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }]} />
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { SectionEyebrow, FooterCTA } from '@/components/marketing/shared'
 import { LiquidGradient } from '@/components/marketing/LiquidGradient'
 import { ClientMarquee } from '@/components/ui/ClientMarquee'
@@ -23,7 +24,7 @@ export function HomeContent() {
             </p>
           </div>
 
-          <div className="landing-hero-form">
+          <div id="start" className="landing-hero-form landing-anchor">
             <DeckDropzone />
           </div>
         </div>
@@ -32,40 +33,30 @@ export function HomeContent() {
       {/* Client marquee */}
       <ClientMarquee />
 
-      {/* Two Paths */}
+      {/* Three Paths */}
       <section className="landing-section" style={{ padding: '100px 32px 120px', background: '#fff' }}>
         <div className="landing-section-inner">
-          <SectionEyebrow left="Who we serve" right="02 paths" />
+          <SectionEyebrow left="Who we serve" right="03 paths" />
           <h2 className="landing-section-title landing-section-title--lg">
-            Two kinds of teams. <span className="gradient-text">One way</span> to build a real outbound motion.
+            Three kinds of teams. <span className="gradient-text">One way</span> to build a real outbound motion.
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="glass-card landing-path-card">
-              <div className="landing-path-header">
-                <span className="landing-path-num">01</span>
-                <span className="landing-path-tag">Founder-led &rarr; GTM</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PATHS.map(p => (
+              <div key={p.n} className="glass-card landing-path-card">
+                <div className="landing-path-header">
+                  <span className="landing-path-num">{p.n}</span>
+                  <span className="landing-path-tag">{p.tag}</span>
+                </div>
+                <h3 className="landing-path-heading">{p.h}</h3>
+                <p className="landing-path-desc">{p.d}</p>
+                <ul className="landing-path-list">
+                  {p.items.map(item => <li key={item}>{item}</li>)}
+                </ul>
+                <Link href={p.href} className="landing-path-link">
+                  {p.cta} <span aria-hidden="true">&rarr;</span>
+                </Link>
               </div>
-              <h3 className="landing-path-heading">First time building outbound.</h3>
-              <p className="landing-path-desc">You&apos;ve been closing on conviction alone. We turn that into a repeatable motion your team can run.</p>
-              <ul className="landing-path-list">
-                <li>Deck &rarr; ICP &rarr; playbook in weeks</li>
-                <li>First outbound channel validated</li>
-                <li>A process your hires can follow from day one</li>
-              </ul>
-            </div>
-            <div className="glass-card landing-path-card">
-              <div className="landing-path-header">
-                <span className="landing-path-num">02</span>
-                <span className="landing-path-tag">Stuck-on-outbound</span>
-              </div>
-              <h3 className="landing-path-heading">Have a team — outbound isn&apos;t clicking.</h3>
-              <p className="landing-path-desc">Reps hired, pipeline unpredictable. We rebuild the engine so it actually replicates.</p>
-              <ul className="landing-path-list">
-                <li>Diagnose what&apos;s blocking replicable pipeline</li>
-                <li>Rebuild ICP, messaging, and targeting from data</li>
-                <li>Hand back a framework the team runs on autopilot</li>
-              </ul>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -106,6 +97,35 @@ export function HomeContent() {
   )
 }
 
+const PATHS = [
+  {
+    n: '01',
+    tag: 'Founders, no sales team',
+    h: 'GTM to first leads.',
+    d: 'You built the product, not a sales team. We generate your go-to-market and launch the campaigns that bring in your first leads.',
+    items: ['Website or deck → full GTM in minutes', 'LinkedIn campaigns launched automatically', 'First replies routed straight to you'],
+    href: '/solutions#founders',
+    cta: 'See how it works',
+  },
+  {
+    n: '02',
+    tag: 'Stuck-on-outbound',
+    h: 'Have a team — outbound isn’t clicking.',
+    d: 'Reps hired, pipeline unpredictable. We rebuild the engine so it actually replicates.',
+    items: ['Diagnose what’s blocking replicable pipeline', 'Rebuild ICP, messaging, and targeting from data', 'Hand back a framework the team runs on autopilot'],
+    href: '/service',
+    cta: 'How we rebuild it',
+  },
+  {
+    n: '03',
+    tag: 'Sales agencies',
+    h: 'Walk into every pitch with the GTM done.',
+    d: 'Generate a researched go-to-market for each prospect before the first meeting. Run their campaigns too, if you want the whole arsenal.',
+    items: ['A pitch-ready GTM for every client', 'Subscription billed by generations', 'Optional: launch, monitor, and report on campaigns'],
+    href: '/solutions#agencies',
+    cta: 'Birdiva for agencies',
+  },
+]
 
 const STEPS = [
   { n: '01', h: 'Upload your deck', d: 'AI extracts the signal worth selling.' },
