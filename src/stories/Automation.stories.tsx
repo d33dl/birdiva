@@ -5,7 +5,8 @@ import { MOCK_CAMPAIGNS_LIST } from '@/lib/mock-data/campaigns'
 
 const meta: Meta = {
     title: 'Design System/Automation',
-    parameters: { layout: 'padded' },
+    // CampaignTable's row menu uses the App Router.
+    parameters: { layout: 'padded', nextjs: { appDirectory: true } },
     decorators: [(Story) => (
         <div style={{ fontFamily: '"Google Sans Flex", sans-serif', background: '#fbfaff', padding: 24, minHeight: '100vh' }}>
             <Story />
@@ -22,12 +23,12 @@ export const CampaignTablePopulated: Story = {
     render: () => <CampaignTable campaigns={MOCK_CAMPAIGNS_LIST} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement)
-        // All 5 campaign names render
-        await expect(canvas.getByText('Abby campaign')).toBeInTheDocument()
-        await expect(canvas.getByText('Palex CIS')).toBeInTheDocument()
-        await expect(canvas.getByText('Q1 SaaS Outreach')).toBeInTheDocument()
-        await expect(canvas.getByText('Enterprise DM')).toBeInTheDocument()
-        await expect(canvas.getByText('Series B Founders')).toBeInTheDocument()
+        // All 5 campaign names render (each also sits in its tooltip, hence getAll)
+        await expect(canvas.getAllByText('Abby campaign')[0]).toBeInTheDocument()
+        await expect(canvas.getAllByText('Palex CIS')[0]).toBeInTheDocument()
+        await expect(canvas.getAllByText('Q1 SaaS Outreach')[0]).toBeInTheDocument()
+        await expect(canvas.getAllByText('Enterprise DM')[0]).toBeInTheDocument()
+        await expect(canvas.getAllByText('Series B Founders')[0]).toBeInTheDocument()
     },
 }
 
@@ -49,16 +50,14 @@ export const CampaignTableSort: Story = {
         const canvas = within(canvasElement)
 
         // Click Campaign header to sort A→Z
-        await userEvent.click(canvas.getByRole('button', { name: /campaign/i }))
+        await userEvent.click(canvas.getByRole('button', { name: /sort by campaign name/i }))
 
-        // First row should now be "Abby campaign" (already first alphabetically)
-        const rows = canvasElement.querySelectorAll('[data-campaign-row]')
-        // Verify sort happened — "Abby campaign" text is present
-        await expect(canvas.getByText('Abby campaign')).toBeInTheDocument()
+        // First row should now be "Abby campaign" (already first alphabetically) — "Abby campaign" text is present
+        await expect(canvas.getAllByText('Abby campaign')[0]).toBeInTheDocument()
 
         // Click again to sort Z→A — "Series B Founders" should still be present
-        await userEvent.click(canvas.getByRole('button', { name: /campaign/i }))
-        await expect(canvas.getByText('Series B Founders')).toBeInTheDocument()
+        await userEvent.click(canvas.getByRole('button', { name: /sort by campaign name/i }))
+        await expect(canvas.getAllByText('Series B Founders')[0]).toBeInTheDocument()
     },
 }
 
@@ -80,4 +79,17 @@ export const CampaignTableToggle: Story = {
         await userEvent.click(enterpriseSwitch)
         await expect(enterpriseSwitch).not.toBeChecked()
     },
+}
+
+/** Controlled: the toggle reports to the parent (pause/resume), names link out, row menu is custom. */
+export const CampaignTableControlled: Story = {
+    name: 'CampaignTable — controlled',
+    render: () => (
+        <CampaignTable
+            campaigns={MOCK_CAMPAIGNS_LIST.map((c, i) => (i === 3 ? { ...c, toggleDisabled: true } : c))}
+            onToggleActive={() => {}}
+            getHref={(id) => `#campaign-${id}`}
+            menuItems={() => [{ label: 'Open', onClick: () => {} }, { label: 'Refresh pipeline', onClick: () => {} }]}
+        />
+    ),
 }

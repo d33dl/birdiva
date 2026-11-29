@@ -7,11 +7,20 @@ import { Icon } from '@/components/ui/Icon'
 import { CampaignTable } from '@/components/automation/CampaignTable'
 import { NewCampaignDrawer, type CampaignTemplateId } from '@/components/automation/NewCampaignDrawer'
 import { MOCK_CAMPAIGNS_LIST } from '@/lib/mock-data/campaigns'
+import { CampaignsBoard } from '@/components/campaigns/CampaignsBoard'
+import { useCustomerSession } from '@/lib/campaigns/useCampaignViews'
 
 // API: replace MOCK_CAMPAIGNS_LIST with:
 // const { data: campaigns } = useSWR('/api/automation/campaigns/list', fetcher)
 
 export default function AutomationPage() {
+    const session = useCustomerSession()
+    if (!session.ready) return null
+    // A customer sees the campaigns their report produced; the admin demo keeps the table.
+    return session.active ? <CampaignsBoard /> : <AdminCampaigns />
+}
+
+function AdminCampaigns() {
     const router = useRouter()
     const [drawerOpen, setDrawerOpen] = useState(false)
 

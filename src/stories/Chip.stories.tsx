@@ -47,6 +47,17 @@ export const Clickable: Story = {
     },
 }
 
+/** Clickable chips used as filters: `pressed` marks the active one. */
+export const PressedFilters: Story = {
+    render: () => (
+        <div style={{ display: 'flex', gap: 8 }}>
+            <Chip size="sm" tone="accent" pressed onClick={() => {}}>All countries</Chip>
+            <Chip size="sm" pressed={false} onClick={() => {}}>Germany</Chip>
+            <Chip size="sm" pressed={false} onClick={() => {}}>Poland</Chip>
+        </div>
+    ),
+}
+
 export const Removable: Story = {
     render: () => {
         const [items, setItems] = useState(['pl', 'cz', 'ro'])

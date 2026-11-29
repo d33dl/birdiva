@@ -16,6 +16,8 @@ import {
 import '@xyflow/react/dist/style.css'
 
 import { Icon } from '@/components/ui/Icon'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
 import { SmallNode, type SmallNodeData } from '@/components/builder/nodes/SmallNode'
 import { ActionNode, type ActionNodeData } from '@/components/builder/nodes/ActionNode'
 import { SenderProfileNode, type SenderProfileNodeData } from '@/components/builder/nodes/SenderProfileNode'
@@ -31,6 +33,11 @@ import { serializeWorkflow } from '@/lib/builder/workflow'
 import type { ContactListItem, SenderProfile } from '@/lib/mock-data/builder'
 import { buildCampaignGraph } from '@/lib/builder/campaignGraphs'
 import { MOCK_CAMPAIGNS_LIST } from '@/lib/mock-data/campaigns'
+import { useCampaigns } from '@/lib/campaigns/store'
+import { toCampaignRow } from '@/lib/campaigns/builder'
+import { simulate } from '@/lib/campaigns/simulate'
+import { leadsFor } from '@/lib/campaigns/useCampaignViews'
+import type { CampaignRow } from '@/types/campaigns'
 
 // ─── Top bar ──────────────────────────────────────────────────────────────────
 
@@ -41,7 +48,6 @@ function BuilderNameplate({ campaignName, onBack, onSave, onNameChange }: {
     onSave: () => void
     onNameChange: (name: string) => void
 }) {
-    const [editing, setEditing] = useState(false)
     const [draft, setDraft] = useState(campaignName)
 
     useEffect(() => { setDraft(campaignName) }, [campaignName])
@@ -50,121 +56,37 @@ function BuilderNameplate({ campaignName, onBack, onSave, onNameChange }: {
         const trimmed = draft.trim() || campaignName
         onNameChange(trimmed)
         setDraft(trimmed)
-        setEditing(false)
     }
 
     return (
         <div style={{
-            width: 374,
-            height: 72,
+            width: 420,
+            minHeight: 72,
             backgroundColor: '#ffffff',
             borderRadius: 8,
             boxShadow: '0px 4px 12px 0px rgba(0,0,0,0.12)',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            paddingLeft: 12,
-            paddingRight: 12,
-            paddingTop: 8,
-            paddingBottom: 8,
+            padding: '8px 12px',
             boxSizing: 'border-box',
             fontFamily: '"Google Sans Flex", sans-serif',
         }}>
-            {/* Back arrow */}
-            <button
-                type="button"
-                onClick={onBack}
-                style={{
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#2e2a41',
-                    padding: 0,
-                    flexShrink: 0,
-                    width: 24,
-                    height: 24,
-                }}
-            >
-                <Icon name="arrow_back" size={24} />
-            </button>
-
-            {/* Campaign name input field */}
-            <div
-                style={{
-                    width: 240,
-                    minHeight: 44,
-                    border: '1px solid #c7bfe9',
-                    borderRadius: 8,
-                    padding: '12px 16px',
-                    boxSizing: 'border-box',
-                    display: 'flex',
-                    alignItems: 'center',
-                    flexShrink: 0,
-                    cursor: 'text',
-                    overflow: 'hidden',
-                }}
-                onClick={() => !editing && setEditing(true)}
-            >
-                {editing ? (
-                    <input
-                        autoFocus
-                        value={draft}
-                        onChange={e => setDraft(e.target.value)}
-                        onBlur={commit}
-                        onKeyDown={e => { if (e.key === 'Enter') commit() }}
-                        style={{
-                            width: '100%',
-                            fontSize: 15,
-                            color: '#2e2a41',
-                            border: 'none',
-                            background: 'none',
-                            outline: 'none',
-                            fontFamily: '"Google Sans Flex", sans-serif',
-                            lineHeight: '20px',
-                            padding: 0,
-                        }}
-                    />
-                ) : (
-                    <span style={{
-                        fontSize: 15,
-                        color: campaignName ? '#2e2a41' : '#7e7c8b',
-                        lineHeight: '20px',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        width: '100%',
-                        userSelect: 'none',
-                    }}>
-                        {campaignName || 'New campaign'}
-                    </span>
-                )}
+            <Button variant="ghost" size="sm" onClick={onBack} aria-label="Back to campaigns" style={{ padding: 6, flexShrink: 0, textDecoration: 'none' }}>
+                <Icon name="arrow_back" size={22} />
+            </Button>
+            <div style={{ flex: 1, minWidth: 0 }}>
+                <Input
+                    inputSize="md"
+                    aria-label="Campaign name"
+                    placeholder="New campaign"
+                    value={draft}
+                    onChange={e => setDraft(e.target.value)}
+                    onBlur={commit}
+                    onKeyDown={e => { if (e.key === 'Enter') { commit(); (e.target as HTMLInputElement).blur() } }}
+                />
             </div>
-
-            {/* Save button */}
-            <button
-                type="button"
-                onClick={onSave}
-                style={{
-                    flex: 1,
-                    minHeight: 44,
-                    backgroundColor: '#7b61ff',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: 8,
-                    padding: '12px 16px',
-                    fontSize: 15,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    fontFamily: '"Google Sans Flex", sans-serif',
-                    lineHeight: '20px',
-                    whiteSpace: 'nowrap',
-                }}
-            >
-                Save
-            </button>
+            <Button variant="primary" onClick={onSave} style={{ flexShrink: 0 }}>Save</Button>
         </div>
     )
 }
@@ -324,13 +246,23 @@ const SETUP_EDGES: Edge[] = [
 const MANUAL_NODES = SETUP_NODES
 const MANUAL_EDGES = SETUP_EDGES
 
+/** A demo campaign, or one launched from the GTM report (kept in the campaigns store). */
+function findCampaign(campaignId: string | null): { row: CampaignRow; auto: boolean } | null {
+    if (!campaignId) return null
+    const demo = MOCK_CAMPAIGNS_LIST.find(c => c.id === campaignId)
+    if (demo) return { row: demo, auto: false }
+    const { campaigns, senders } = useCampaigns.getState()
+    const auto = campaigns.find(c => c.id === campaignId)
+    return auto ? { row: toCampaignRow(auto, senders, simulate(auto, leadsFor(auto), Date.now())), auto: true } : null
+}
+
 function getInitialGraph(
     template: string | null,
     campaignId: string | null,
 ): { nodes: FlowNode[]; edges: Edge[] } {
-    if (campaignId) {
-        const campaign = MOCK_CAMPAIGNS_LIST.find(c => c.id === campaignId)
-        if (campaign) return buildCampaignGraph(campaign) as { nodes: FlowNode[]; edges: Edge[] }
+    const found = findCampaign(campaignId)
+    if (found) {
+        return buildCampaignGraph(found.row, found.auto ? 'connect-followup' : undefined) as { nodes: FlowNode[]; edges: Edge[] }
     }
     if (template === 'connect-followup') {
         return { nodes: CONNECT_FOLLOWUP_NODES, edges: CONNECT_FOLLOWUP_EDGES }
@@ -341,8 +273,12 @@ function getInitialGraph(
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function BuilderPage() {
+    // Auto-campaigns are read from the browser store, so wait for it to load.
+    const hydrated = useCampaigns(s => s.hydrated)
+    const blank = <div style={{ flex: 1, background: '#fbfaff' }} />
+    if (!hydrated) return blank
     return (
-        <Suspense fallback={<div style={{ flex: 1, background: '#fbfaff' }} />}>
+        <Suspense fallback={blank}>
             <BuilderCanvas />
         </Suspense>
     )
@@ -360,7 +296,7 @@ function BuilderCanvas() {
     const [addSenderTargetNodeId, setAddSenderTargetNodeId] = useState<string | null>(null)
     const [saved, setSaved] = useState(false)
 
-    const initialCampaignName = (campaignId ? MOCK_CAMPAIGNS_LIST.find(c => c.id === campaignId)?.name : null)
+    const initialCampaignName = findCampaign(campaignId)?.row.name
         ?? (template === 'connect-followup' ? 'Connect and follow-up' : 'New campaign')
     const [campaignName, setCampaignName] = useState(initialCampaignName)
 
@@ -376,15 +312,20 @@ function BuilderCanvas() {
         [setEdges]
     )
 
+    // Auto-campaigns return to their own page; demo campaigns to the list.
+    const backHref = campaignId && !MOCK_CAMPAIGNS_LIST.some(c => c.id === campaignId) && findCampaign(campaignId)
+        ? `/automation/campaigns/${campaignId}`
+        : '/automation/automation'
+
     function handleBack() {
-        router.push('/automation/automation')
+        router.push(backHref)
     }
 
     function handleSave() {
         const result = serializeWorkflow(nodes, edges)
         console.log('Campaign workflow:', JSON.stringify(result, null, 2))
         setSaved(true)
-        setTimeout(() => router.push('/automation/automation'), 2000)
+        setTimeout(() => router.push(backHref), 2000)
     }
 
     // ─── Context callbacks ────────────────────────────────────────────────────
@@ -499,7 +440,6 @@ function BuilderCanvas() {
         setSelectedNodeId(node.id)
     }
 
-    const campaign = campaignId ? MOCK_CAMPAIGNS_LIST.find(c => c.id === campaignId) : null
 
     // Compute existingSenderIds for the "add more" drawer
     const existingSenderIds = addSenderTargetNodeId

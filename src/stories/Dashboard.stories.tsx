@@ -4,7 +4,7 @@ import { HealthBadge } from '@/components/ui/HealthBadge'
 import { DateRangePicker } from '@/components/ui/DateRangePicker'
 import { SenderTable } from '@/components/dashboard/SenderTable'
 import { DashboardEmptyState } from '@/components/dashboard/DashboardEmptyState'
-import { MOCK_DASHBOARD_DATA, MOCK_CAMPAIGNS } from '@/lib/mock-data/dashboard'
+import { MOCK_DASHBOARD_DATA } from '@/lib/mock-data/dashboard'
 import type { DateRange } from '@/types/dashboard'
 import { useState } from 'react'
 
@@ -94,6 +94,21 @@ export const EmptyState: Story = {
     render: () => (
         <div style={{ backgroundColor: '#ffffff', borderRadius: 8 }}>
             <DashboardEmptyState onCreateCampaign={() => alert('Navigate to automation builder')} />
+        </div>
+    ),
+}
+
+/** A customer whose report built campaigns that are waiting to be approved. */
+export const AwaitingApproval: Story = {
+    render: () => (
+        <div style={{ backgroundColor: '#ffffff', borderRadius: 8 }}>
+            <DashboardEmptyState
+                icon="rocket_launch"
+                title="4 campaigns are waiting for your approval"
+                description="Your report built one campaign per ICP. Review the lead lists and start them; results show up here."
+                actionLabel="Review & launch"
+                onCreateCampaign={() => {}}
+            />
         </div>
     ),
 }

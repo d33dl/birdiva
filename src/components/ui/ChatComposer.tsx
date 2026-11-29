@@ -11,6 +11,8 @@ interface ChatComposerProps {
     error?: string
     onSend?: (message: string, files: FileChip[]) => void
     className?: string
+    /** Fill the container's width instead of the fixed chat width. */
+    fluid?: boolean
 }
 
 export function ChatComposer({
@@ -18,6 +20,7 @@ export function ChatComposer({
     error,
     onSend,
     className = '',
+    fluid = false,
 }: ChatComposerProps) {
     const [text, setText] = useState('')
     const [files, setFiles] = useState<FileChip[]>([])
@@ -56,7 +59,7 @@ export function ChatComposer({
                 border: '1px solid #f4f2ff',
                 borderRadius: 16,
                 boxShadow: '0px 10px 15px -3px rgba(0,0,0,0.1), 0px 4px 6px -4px rgba(0,0,0,0.1)',
-                width: 434,
+                width: fluid ? '100%' : 434,
                 // px-px = 1px horizontal padding per Figma
                 paddingLeft: 1,
                 paddingRight: 1,
@@ -73,6 +76,7 @@ export function ChatComposer({
                     style={{ minHeight: 44, paddingLeft: 12, paddingRight: 12, paddingTop: 8, paddingBottom: 8 }}
                 >
                     <textarea
+                        aria-label={placeholder}
                         ref={textareaRef}
                         value={text}
                         onChange={e => setText(e.target.value)}

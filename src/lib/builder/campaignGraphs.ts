@@ -359,7 +359,14 @@ function buildC5(y: number): { nodes: FlowNode[]; edges: Edge[] } {
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-export function buildCampaignGraph(campaign: CampaignRow): { nodes: FlowNode[]; edges: Edge[] } {
+/**
+ * `template` gives campaigns without a hand-built graph (auto-campaigns from the
+ * GTM report) the standard connect → message sequence.
+ */
+export function buildCampaignGraph(
+    campaign: CampaignRow,
+    template?: 'connect-followup'
+): { nodes: FlowNode[]; edges: Edge[] } {
     const senderCount = campaign.senders.length
     const senderNodeHeight = 120 + Math.max(0, senderCount - 1) * 50
     const firstActionY = 318 + senderNodeHeight + 80
@@ -415,7 +422,7 @@ export function buildCampaignGraph(campaign: CampaignRow): { nodes: FlowNode[]; 
         c5: buildC5,
     }
 
-    const buildFn = automationFns[campaign.id]
+    const buildFn = automationFns[campaign.id] ?? (template === 'connect-followup' ? buildC1 : undefined)
     if (!buildFn) {
         return { nodes: setupNodes, edges: setupEdges }
     }

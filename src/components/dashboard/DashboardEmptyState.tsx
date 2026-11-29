@@ -3,9 +3,20 @@ import { Button } from '@/components/ui/Button'
 
 interface DashboardEmptyStateProps {
     onCreateCampaign?: () => void
+    /** Defaults describe a brand-new account; override for e.g. campaigns waiting for approval. */
+    title?: string
+    description?: string
+    actionLabel?: string
+    icon?: string
 }
 
-export function DashboardEmptyState({ onCreateCampaign }: DashboardEmptyStateProps) {
+export function DashboardEmptyState({
+    onCreateCampaign,
+    title = 'You have no automation campaigns',
+    description = 'Create your first campaign to start tracking connections, messages, and sender performance here.',
+    actionLabel = 'Create one',
+    icon = 'auto_mode',
+}: DashboardEmptyStateProps) {
     return (
         <div
             style={{
@@ -26,7 +37,7 @@ export function DashboardEmptyState({ onCreateCampaign }: DashboardEmptyStatePro
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}
             >
-                <Icon name="auto_mode" size={32} className="text-[#7b61ff]" />
+                <Icon name={icon} size={32} className="text-[#7b61ff]" />
             </div>
 
             {/* Heading */}
@@ -37,7 +48,7 @@ export function DashboardEmptyState({ onCreateCampaign }: DashboardEmptyStatePro
                 color: '#2e2a41',
                 margin: 0,
             }}>
-                You have no automation campaigns
+                {title}
             </p>
 
             {/* Subtext */}
@@ -49,11 +60,11 @@ export function DashboardEmptyState({ onCreateCampaign }: DashboardEmptyStatePro
                 textAlign: 'center',
                 maxWidth: 360,
             }}>
-                Create your first campaign to start tracking connections, messages, and sender performance here.
+                {description}
             </p>
 
             <Button variant="primary" onClick={onCreateCampaign}>
-                Create one
+                {actionLabel}
             </Button>
         </div>
     )

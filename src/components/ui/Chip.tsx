@@ -16,6 +16,8 @@ export interface ChipProps {
     /** Renders a trailing element, e.g. an edit icon. */
     trailing?: ReactNode
     title?: string
+    /** Toggle state for a clickable chip used as a filter or tab. */
+    pressed?: boolean
     /** Shows a remove affordance when provided. */
     onRemove?: () => void
     removeLabel?: string
@@ -39,6 +41,7 @@ export function Chip({
     title,
     onRemove,
     removeLabel,
+    pressed,
     className = '',
 }: ChipProps) {
     const { bg, fg } = TONE[tone]
@@ -50,7 +53,7 @@ export function Chip({
             style={{ backgroundColor: bg, color: fg }}
             onClick={onClick}
             title={title}
-            {...(onClick ? { type: 'button' as const } : {})}
+            {...(onClick ? { type: 'button' as const, 'aria-pressed': pressed } : {})}
         >
             {leading}
             <span>{children}</span>

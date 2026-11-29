@@ -47,4 +47,6 @@ export interface CampaignRow {
     messagingStats: MessagingStats
     contactStats: ContactStats
     contactList?: CampaignContactList
+    /** Locks the on/off toggle, e.g. for a finished campaign. */
+    toggleDisabled?: boolean
 }

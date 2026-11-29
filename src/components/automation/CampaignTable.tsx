@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
 import { Toggle } from '@/components/ui/Toggle'
 import { Icon } from '@/components/ui/Icon'
@@ -10,9 +12,29 @@ import { TABLE_ROW_HEIGHT, TABLE_BORDER, TableNum, TableRateBadge, TableTagPill 
 import { ListItem } from '@/components/ui/Select'
 import type { CampaignRow } from '@/types/campaigns'
 
+export interface CampaignMenuItem {
+    label: string
+    onClick: () => void
+}
+
 interface CampaignTableProps {
     campaigns: CampaignRow[]
+    /**
+     * Makes the table controlled: the toggle calls this instead of flipping its
+     * own copy, and rows follow `campaigns` as it changes (e.g. live stats).
+     */
+    onToggleActive?: (id: string, active: boolean) => void
+    /** Campaign names become links to this page. */
+    getHref?: (id: string) => string
+    /** Row actions; defaults to "Edit" in the builder. */
+    menuItems?: (row: CampaignRow) => CampaignMenuItem[]
 }
+
+/** Fixed, so spare width goes to the campaign name rather than the menu column. */
+const ACTIONS_W = 88
+/** Fixed widths so every row lines up with the header, whatever its content. */
+const SENDERS_W = 120
+const TAGS_W = 160
 
 function Divider() {
     return <span style={{ width: 1, height: 16, backgroundColor: '#e9e5ff', flexShrink: 0 }} />
@@ -30,7 +52,7 @@ function StatCell({ children, width }: { children: React.ReactNode; width: numbe
 }
 
 
-function ActionMenu({ campaignId }: { campaignId: string }) {
+function ActionMenu({ row, items }: { row: CampaignRow; items?: CampaignMenuItem[] }) {
     const [open, setOpen] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
     const router = useRouter()
@@ -43,21 +65,25 @@ function ActionMenu({ campaignId }: { campaignId: string }) {
         return () => document.removeEventListener('mousedown', handle)
     }, [])
 
+    const entries = items ?? [{ label: 'Edit', onClick: () => router.push(`/automation/builder?campaign=${row.id}`) }]
+
     return (
         <div ref={ref} style={{ position: 'relative' }}>
-            <button
-                type="button"
+            <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setOpen(v => !v)}
+                aria-label={`Actions for ${row.name}`}
+                aria-expanded={open}
+                aria-haspopup="menu"
                 style={{
-                    background: 'none', border: 'none', cursor: 'pointer', padding: 4,
-                    display: 'flex', alignItems: 'center', borderRadius: 4,
+                    padding: 4, textDecoration: 'none', display: 'flex', alignItems: 'center',
                     color: open ? '#7b61ff' : '#2e2a41',
                     backgroundColor: open ? '#f4f2ff' : 'transparent',
-                    transition: 'background-color 120ms, color 120ms',
                 }}
             >
                 <Icon name="more_horiz" size={24} />
-            </button>
+            </Button>
 
             {open && (
                 <ul
@@ -72,40 +98,52 @@ function ActionMenu({ campaignId }: { campaignId: string }) {
                         boxShadow: '0 4px 16px rgba(46,42,65,0.12)',
                         padding: 4,
                         zIndex: 100,
-                        minWidth: 140,
+                        minWidth: 160,
                         listStyle: 'none',
                         margin: 0,
                         fontFamily: '"Google Sans Flex", sans-serif',
                     }}
                 >
-                    <ListItem
-                        label="Edit"
-                        onClick={() => {
-                            setOpen(false)
-                            router.push(`/automation/builder?campaign=${campaignId}`)
-                        }}
-                    />
+                    {entries.map(item => (
+                        <ListItem
+                            key={item.label}
+                            label={item.label}
+                            onClick={() => {
+                                setOpen(false)
+                                item.onClick()
+                            }}
+                        />
+                    ))}
                 </ul>
             )}
         </div>
     )
 }
 
-export function CampaignTable({ campaigns }: CampaignTableProps) {
-    const [rows, setRows] = useState(campaigns)
-    const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
+export function CampaignTable({ campaigns, onToggleActive, getHref, menuItems }: CampaignTableProps) {
+    const controlled = onToggleActive !== undefined
+    const [localRows, setLocalRows] = useState(campaigns)
+    const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null)
 
-    function toggleActive(id: string) {
+    const rows = useMemo(() => {
+        const base = controlled ? campaigns : localRows
+        if (!sortDir) return base
+        return [...base].sort((a, b) =>
+            sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+        )
+    }, [controlled, campaigns, localRows, sortDir])
+
+    function toggleActive(row: CampaignRow) {
+        if (onToggleActive) {
+            onToggleActive(row.id, !row.active)
+            return
+        }
         // Optimistic toggle — API: PATCH /api/automation/campaigns/:id { active }
-        setRows(prev => prev.map(r => r.id === id ? { ...r, active: !r.active } : r))
+        setLocalRows(prev => prev.map(r => r.id === row.id ? { ...r, active: !r.active } : r))
     }
 
     function sortByName() {
-        const dir = sortDir === 'asc' ? 'desc' : 'asc'
-        setSortDir(dir)
-        setRows(prev => [...prev].sort((a, b) =>
-            dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
-        ))
+        setSortDir(d => (d === 'asc' ? 'desc' : 'asc'))
     }
 
     const BORDER = TABLE_BORDER
@@ -118,22 +156,26 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
             <div style={{ display: 'flex', height: ROW_H, alignItems: 'center', borderBottom: BORDER, backgroundColor: '#ffffff' }}>
 
                 {/* Campaign */}
-                <button
-                    type="button"
-                    onClick={sortByName}
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, height: '100%', flex: '1 1 0', minWidth: 160, padding: '0 20px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: '"Google Sans Flex", sans-serif' }}
-                >
-                    <span style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41', whiteSpace: 'nowrap' }}>Campaign</span>
-                    <Icon name="sort_by_alpha" size={20} className="text-[#7e7c8b]" />
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', height: '100%', flex: '1 1 0', minWidth: 160, padding: '0 12px' }}>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={sortByName}
+                        aria-label={`Sort by campaign name${sortDir ? (sortDir === 'asc' ? ', A to Z' : ', Z to A') : ''}`}
+                        style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', textDecoration: 'none', color: '#2e2a41', fontWeight: 400 }}
+                    >
+                        <span style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', whiteSpace: 'nowrap' }}>Campaign</span>
+                        <Icon name="sort_by_alpha" size={20} className="text-[#7e7c8b]" />
+                    </Button>
+                </div>
 
                 {/* Senders */}
-                <div style={{ flex: '1 0 0', maxWidth: 120, height: '100%', display: 'flex', alignItems: 'center', padding: '0 20px' }}>
+                <div style={{ width: SENDERS_W, flexShrink: 0, height: '100%', display: 'flex', alignItems: 'center', padding: '0 20px' }}>
                     <span style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41' }}>Senders</span>
                 </div>
 
                 {/* Tags */}
-                <div style={{ flex: '1 0 0', maxWidth: 180, height: '100%', display: 'flex', alignItems: 'center', padding: '0 20px' }}>
+                <div style={{ width: TAGS_W, flexShrink: 0, height: '100%', display: 'flex', alignItems: 'center', padding: '0 20px' }}>
                     <span style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41' }}>Tags</span>
                 </div>
 
@@ -156,7 +198,7 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                 </div>
 
                 {/* Actions */}
-                <div style={{ flex: '1 0 0', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 20px' }}>
+                <div style={{ width: ACTIONS_W, flexShrink: 0, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 20px' }}>
                     <span style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41' }}>Actions</span>
                 </div>
             </div>
@@ -170,17 +212,25 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                         <Toggle
                             size="md"
                             checked={row.active}
-                            onChange={() => toggleActive(row.id)}
+                            disabled={row.toggleDisabled}
+                            aria-label={`${row.active ? 'Pause' : 'Resume'} ${row.name}`}
+                            onChange={() => toggleActive(row)}
                         />
                         <Tooltip content={row.name} className="flex-1 min-w-0 overflow-hidden">
-                            <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41' }}>
-                                {row.name}
-                            </span>
+                            {getHref ? (
+                                <Link href={getHref(row.id)} style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41', fontWeight: 500, textDecoration: 'none' }}>
+                                    {row.name}
+                                </Link>
+                            ) : (
+                                <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)', color: '#2e2a41' }}>
+                                    {row.name}
+                                </span>
+                            )}
                         </Tooltip>
                     </div>
 
                     {/* Senders cell */}
-                    <div style={{ flex: '1 0 0', maxWidth: 120, height: '100%', display: 'flex', alignItems: 'center', padding: '0 20px' }}>
+                    <div style={{ width: SENDERS_W, flexShrink: 0, height: '100%', display: 'flex', alignItems: 'center', padding: '0 20px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
                             {row.senders.map((s, i) => (
                                 <div
@@ -206,7 +256,7 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                     </div>
 
                     {/* Tags cell */}
-                    <div style={{ flex: '1 0 0', maxWidth: 180, height: '100%', display: 'flex', alignItems: 'center', gap: 4, padding: '0 20px' }}>
+                    <div style={{ width: TAGS_W, flexShrink: 0, height: '100%', display: 'flex', alignItems: 'center', gap: 4, padding: '0 20px', overflow: 'hidden' }}>
                         {row.tags.map(tag => (
                             <TableTagPill key={tag.id} label={tag.label} />
                         ))}
@@ -240,8 +290,8 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                     </StatCell>
 
                     {/* Actions */}
-                    <div style={{ flex: '1 0 0', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 20px' }}>
-                        <ActionMenu campaignId={row.id} />
+                    <div style={{ width: ACTIONS_W, flexShrink: 0, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 20px' }}>
+                        <ActionMenu row={row} items={menuItems?.(row)} />
                     </div>
                 </div>
             ))}

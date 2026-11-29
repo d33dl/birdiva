@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
 
 export type InputSize = 'lg' | 'md'
 export type InputState = 'default' | 'error' | 'success' | 'disabled'
@@ -45,10 +45,17 @@ export function Input({
     className = '',
     ...props
 }: InputProps) {
+    // Ties the visible label and hint to the field for assistive tech.
+    const autoId = useId()
+    const id = props.id ?? autoId
+    const hintId = hint ? `${id}-hint` : undefined
+    const describedBy = [props['aria-describedby'], hintId].filter(Boolean).join(' ') || undefined
+
     return (
         <div className="flex flex-col gap-[var(--spacing-xs)]">
             {label && (
                 <label
+                    htmlFor={id}
                     className="text-[var(--color-text-primary)]"
                     style={{ fontSize: 'var(--text-body-selected-size)', fontWeight: 'var(--text-body-selected-weight)', lineHeight: 'var(--text-body-selected-lh)' }}
                 >
@@ -63,6 +70,9 @@ export function Input({
                 )}
                 <input
                     {...props}
+                    id={id}
+                    aria-describedby={describedBy}
+                    aria-invalid={state === 'error' ? true : props['aria-invalid']}
                     disabled={state === 'disabled' || props.disabled}
                     className={[
                         'w-full rounded-lg border bg-[var(--color-bg-secondary)] outline-none transition-all',
@@ -83,6 +93,7 @@ export function Input({
             </div>
             {hint && (
                 <p
+                    id={hintId}
                     className={hintColorClasses[state]}
                     style={{ fontSize: 'var(--text-caption-lg-size)', lineHeight: 'var(--text-caption-lg-lh)' }}
                 >

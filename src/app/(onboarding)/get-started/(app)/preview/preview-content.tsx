@@ -16,6 +16,7 @@ import { StageList } from '@/components/ui/StageList'
 import { track } from '@/lib/analytics'
 import { numberComments, type CommentAnchor } from '@/lib/onboarding/comments'
 import { useOnboarding } from '@/lib/onboarding/store'
+import { useCampaigns } from '@/lib/campaigns/store'
 import { sourceMaterialChanged, summariseTargeting, targetingChanged } from '@/lib/onboarding/targeting'
 import { useFlowGuard } from '@/lib/onboarding/useFlowGuard'
 import {
@@ -55,6 +56,7 @@ export function PreviewContent() {
     const router = useRouter()
     const source = useOnboarding((s) => s.source)
     const unlocked = useOnboarding((s) => s.unlocked)
+    const hasLaunched = useCampaigns((s) => s.campaigns.some((c) => c.launchedAt !== null))
     const targeting = useOnboarding((s) => s.targeting)
     const reset = useOnboarding((s) => s.reset)
     const summary = useOnboarding((s) => s.summary)
@@ -425,6 +427,17 @@ export function PreviewContent() {
                         >
                             <Icon name="lock_open" size={16} />
                             Unlock full report
+                        </Button>
+                    )}
+                    {unlocked && (
+                        // Every ICP in the report is a campaign waiting to launch.
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => router.push(hasLaunched ? '/automation/automation' : '/automation/launch')}
+                        >
+                            <Icon name={hasLaunched ? 'auto_mode' : 'rocket_launch'} size={16} />
+                            {hasLaunched ? 'View campaigns' : 'Launch campaigns'}
                         </Button>
                     )}
                 </>

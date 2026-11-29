@@ -11,4 +11,9 @@ export default meta
 type Story = StoryObj<typeof ChatComposer>
 
 export const Default: Story = { args: { placeholder: 'Type your message' } }
+/** Fills its container, e.g. under an inbox thread. */
+export const Fluid: Story = {
+    args: { placeholder: 'Reply on LinkedIn', fluid: true },
+    decorators: [(Story) => <div style={{ width: 640 }}><Story /></div>],
+}
 export const LostConnection: Story = { args: { placeholder: 'Type your message', error: 'Lost connection' } }

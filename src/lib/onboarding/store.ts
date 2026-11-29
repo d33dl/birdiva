@@ -6,6 +6,7 @@ import type { DeckSource, OnboardingSource } from './types'
 import { DEFAULT_TARGETING, type TargetSettings } from './targeting'
 import { newCommentId, type CommentAnchor, type ReportComment } from './comments'
 import { buildSummary } from '@/lib/mock-data/onboarding'
+import { useCampaigns } from '@/lib/campaigns/store'
 
 /**
  * Default targeting brief shown in step 3. Users can edit it before generating.
@@ -109,13 +110,16 @@ export const useOnboarding = create<OnboardingState>()(
             // one (sign-in, generated report, subscription) may carry over.
             // A new deck or link starts a fresh run: nothing from the previous
             // one (sign-in, generated report, subscription, comments) may carry over.
-            setSource: (source) =>
+            setSource: (source) => {
+                // Campaigns belong to the run that built them.
+                useCampaigns.getState().reset()
                 set({
                     ...freshRun(),
                     source,
                     // Seeded here so the user can clear the field and keep it clear.
                     summary: buildSummary(source).join('\n\n'),
-                }),
+                })
+            },
             clearSource: () => set({ source: null }),
             signIn: (user) => set({ user }),
             signOut: () => set({ user: null }),
@@ -182,7 +186,10 @@ export const useOnboarding = create<OnboardingState>()(
             clearComments: () => set({ comments: [] }),
             dismissRegenerationNotice: () => set({ lastRegeneration: null }),
             markHydrated: () => set({ hydrated: true }),
-            reset: () => set({ ...freshRun(), source: null, summary: '' }),
+            reset: () => {
+                useCampaigns.getState().reset()
+                set({ ...freshRun(), source: null, summary: '' })
+            },
         }),
         {
             name: 'birdiva-onboarding',

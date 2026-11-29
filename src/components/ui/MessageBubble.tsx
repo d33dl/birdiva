@@ -7,14 +7,16 @@ interface MessageBubbleProps {
     type?: MessageType
     children: ReactNode
     className?: string
+    /** Size to the text (up to 75% of the row) instead of the fixed chat widths. */
+    fluid?: boolean
 }
 
-export function MessageBubble({ type = 'received', children, className = '' }: MessageBubbleProps) {
+export function MessageBubble({ type = 'received', children, className = '', fluid = false }: MessageBubbleProps) {
     if (type === 'sent') {
         return (
             <div
                 className={['flex flex-col justify-center p-[16px] rounded-[8px]', className].join(' ')}
-                style={{ backgroundColor: '#2e2a41', width: 178 }}
+                style={{ backgroundColor: '#2e2a41', ...(fluid ? { maxWidth: '75%' } : { width: 178 }) }}
             >
                 <p
                     className="w-full"
@@ -29,7 +31,7 @@ export function MessageBubble({ type = 'received', children, className = '' }: M
     return (
         <div
             className={['flex flex-col justify-center p-[16px] rounded-[8px] items-start', className].join(' ')}
-            style={{ backgroundColor: '#ffffff', width: 614, maxWidth: 614 }}
+            style={{ backgroundColor: '#ffffff', ...(fluid ? { maxWidth: '75%' } : { width: 614, maxWidth: 614 }) }}
         >
             <p
                 className="w-full"
@@ -48,6 +50,8 @@ interface ChatMessageProps {
     avatarType?: 'birdiva' | 'client'
     children: ReactNode
     className?: string
+    /** See MessageBubble `fluid`. */
+    fluid?: boolean
 }
 
 export function ChatMessage({
@@ -57,6 +61,7 @@ export function ChatMessage({
     avatarType,
     children,
     className = '',
+    fluid = false,
 }: ChatMessageProps) {
     const isSent = type === 'sent'
 
@@ -81,7 +86,7 @@ export function ChatMessage({
             }}
         >
             {avatar}
-            <MessageBubble type={type}>{children}</MessageBubble>
+            <MessageBubble type={type} fluid={fluid}>{children}</MessageBubble>
         </div>
     )
 }

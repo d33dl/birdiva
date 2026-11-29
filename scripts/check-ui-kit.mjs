@@ -17,10 +17,20 @@ const ROOT = process.cwd()
 const UI_DIR = join(ROOT, 'src/components/ui')
 const STORIES_DIR = join(ROOT, 'src/stories')
 
-/** Feature directories held to the "compose from the kit" rule. */
+/** Feature directories (or single files) held to the "compose from the kit" rule. */
 const FEATURE_DIRS = [
     'src/components/onboarding',
     'src/app/(onboarding)',
+    'src/components/campaigns',
+    'src/app/automation/launch',
+    'src/app/automation/campaigns',
+    'src/app/automation/inbox',
+    'src/app/automation/connect-senders',
+    // Older automation pages, held to the rule once fixed.
+    'src/app/automation/layout.tsx',
+    'src/app/automation/automation/page.tsx',
+    'src/app/automation/dashboard/page.tsx',
+    'src/app/automation/builder/page.tsx',
 ]
 
 /**
@@ -38,6 +48,12 @@ const RAW_CONTROLS = [
 
 function walk(dir) {
     const out = []
+    // A single file can be listed too.
+    try {
+        if (statSync(dir).isFile()) return [dir]
+    } catch {
+        return out
+    }
     let entries
     try {
         entries = readdirSync(dir)

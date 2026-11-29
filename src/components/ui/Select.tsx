@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type ReactNode } from 'react'
+import { useState, useRef, useEffect, useId, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
 export interface SelectOption {
@@ -15,6 +15,8 @@ interface SelectProps {
     disabled?: boolean
     onChange?: (value: string) => void
     className?: string
+    /** Id of the visible label naming this select; read together with the current value. */
+    labelId?: string
 }
 
 const sizeClasses = {
@@ -30,8 +32,10 @@ export function Select({
     disabled = false,
     onChange,
     className = '',
+    labelId,
 }: SelectProps) {
     const [open, setOpen] = useState(false)
+    const triggerId = useId()
     const ref = useRef<HTMLDivElement>(null)
 
     const selected = options.find(o => o.value === value)
@@ -49,8 +53,10 @@ export function Select({
             {/* Trigger */}
             <button
                 type="button"
+                id={triggerId}
                 disabled={disabled}
                 onClick={() => setOpen(o => !o)}
+                aria-labelledby={labelId ? `${labelId} ${triggerId}` : undefined}
                 aria-expanded={open}
                 aria-haspopup="listbox"
                 className={[

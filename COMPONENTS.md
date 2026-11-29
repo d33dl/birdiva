@@ -72,8 +72,8 @@ Text input with optional label, hint, and leading/trailing icons.
 |---|---|---|---|
 | `inputSize` | `'lg' \| 'md'` | `'lg'` | `lg` = 52px height, `md` = 44px height |
 | `state` | `'default' \| 'error' \| 'success' \| 'disabled'` | `'default'` | Visual/validation state |
-| `label` | `string` | — | Label rendered above the input |
-| `hint` | `string` | — | Helper/error text below the input |
+| `label` | `string` | — | Label rendered above the input, tied to it with `htmlFor` (an `id` is generated if you don't pass one) |
+| `hint` | `string` | — | Helper/error text below the input. Linked to the field with `aria-describedby`; `state="error"` also sets `aria-invalid` |
 | `leadingIcon` | `ReactNode` | — | Icon inside the left edge |
 | `trailingIcon` | `ReactNode` | — | Icon inside the right edge |
 | `...rest` | `InputHTMLAttributes` | — | All native input props (`value`, `onChange`, `placeholder`, etc.) |
@@ -291,6 +291,7 @@ Chat message display. Two exports: `MessageBubble` (bubble only) and `ChatMessag
 |---|---|---|---|
 | `type` | `'received' \| 'sent'` | `'received'` | `received` = white bg, left-aligned; `sent` = dark bg, right-aligned |
 | `children` | `ReactNode` | — | Message text content |
+| `fluid` | `boolean` | `false` | Size to the text (max 75% of the row) instead of the fixed 178 / 614 px widths — for narrow panes like the campaign inbox |
 
 ### ChatMessage props
 
@@ -301,6 +302,7 @@ Chat message display. Two exports: `MessageBubble` (bubble only) and `ChatMessag
 | `avatarSrc` | `string` | — | User photo URL |
 | `avatarInitials` | `string` | — | Fallback initials |
 | `children` | `ReactNode` | — | Message content |
+| `fluid` | `boolean` | `false` | Passed to the bubble — see MessageBubble |
 
 ### Usage
 
@@ -350,6 +352,7 @@ Chat input with send button, file attachment chips, and error state.
 | `placeholder` | `string` | `'Type your message'` | Textarea placeholder |
 | `error` | `string` | — | Error text shown in the actions bar (e.g. "Lost connection") |
 | `onSend` | `(message: string, files: FileChip[]) => void` | — | Called when send button is clicked or Enter is pressed |
+| `fluid` | `boolean` | `false` | Fill the container instead of the fixed 434 px width |
 
 ```ts
 type FileChip = { name: string; id: string }

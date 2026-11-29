@@ -54,3 +54,17 @@ export const Conversation: Story = {
     ),
     parameters: { controls: { disable: true } },
 }
+
+/** `fluid` bubbles size to their text, for panes narrower than the chat layout (e.g. the campaign inbox). */
+export const Fluid: Story = {
+    render: () => (
+        <div style={{ width: 520, display: 'flex', flexDirection: 'column', gap: 16, background: '#fbfaff', padding: 16 }}>
+            <ChatMessage type="sent" avatarType="client" avatarInitials="AN" fluid>
+                Hi Corinne, a lot of security leads at companies your size are building their NIS2 evidence by hand. Open to a short look?
+            </ChatMessage>
+            <ChatMessage type="received" avatarType="client" avatarInitials="CK" fluid>
+                Timing is good, we are reviewing this next quarter. Can you send a couple of slots?
+            </ChatMessage>
+        </div>
+    ),
+}
